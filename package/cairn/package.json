@@ -1,6 +1,6 @@
 {
   "name": "cairn-browser",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "description": "Cairn: a Linux Chrome/CDP host compatible with the ego-browser harness.",
   "type": "module",
@@ -49,6 +49,8 @@
     "bench:corpus": "npm run build && node scripts/bench/corpus-bench.mjs",
     "bench:live": "npm run build && node scripts/bench/live-web-bench.mjs",
     "bench:playbook-heal": "node scripts/bench/playbook-heal-100-bench.mjs",
+    "bench:matrix": "npm run build && node scripts/bench/matrix-harness-bench.mjs",
+    "bench:webarena": "npm run build && node scripts/bench/public-bench-bridge.mjs",
     "phase6c:e2e": "npm run build && node scripts/phase6c-e2e.mjs",
     "bench:tokens": "npm run build && node scripts/bench/run.mjs --only tokens",
     "bench:check": "npm run build && node scripts/bench/run.mjs --quick --out scripts/bench/artifacts/latest.json && node scripts/bench/compare.mjs scripts/bench/artifacts/latest.json scripts/bench/baseline.json",

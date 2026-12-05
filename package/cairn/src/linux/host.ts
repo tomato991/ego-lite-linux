@@ -1559,7 +1559,12 @@ export class LinuxHost {
       return this.chrome.bridge.call(method, params, sessionId);
     };
     try {
-      const { frameTree } = await call("Page.getFrameTree", {}, pageSessionId);
+      const [{ frameTree }, targetsResult] = await Promise.all([
+        call("Page.getFrameTree", {}, pageSessionId),
+        oopifEnabled
+          ? this.chrome.bridge.call("Target.getTargets")
+          : Promise.resolve({ targetInfos: [] }),
+      ]);
       const pageRootFrameId = frameTree?.frame?.id;
       if (typeof pageRootFrameId !== "string") return { frames: [], detach };
       // frameId -> session that owns that frame's document.
@@ -1592,8 +1597,7 @@ export class LinuxHost {
       const byTargetId = new Map<string, string>();
       const seen = new Set<string>();
       if (oopifEnabled) {
-        const { targetInfos = [] } =
-          await this.chrome.bridge.call("Target.getTargets");
+        const { targetInfos = [] } = targetsResult;
         const pageInfo = this.targets.get(pageTargetId);
         const context = pageInfo?.browserContextId;
         const chromeId =
@@ -2576,6 +2580,18 @@ export class LinuxHost {
         ].includes(method)
       ) {
         const targetId = (params.targetId ?? session?.targetId) as string;
+        if (
+          this.chrome.headless &&
+          method === "Target.activateTarget" &&
+          this.active.get(spaceId) === targetId &&
+          this.targets.has(targetId) &&
+          !this.degradedSpaces.has(spaceId) &&
+          (this.tabOwner.get(targetId) === undefined ||
+            this.tabOwner.get(targetId) === spaceId)
+        ) {
+          this.touchTab(targetId);
+          return {};
+        }
         await this.target(spaceId, targetId);
         this.touchTab(targetId);
         check();
@@ -4730,7 +4746,9 @@ export class LinuxHost {
             "EGO_WEB_CONTENTS_UNAVAILABLE",
             "No page in task space",
           );
-        await this.target(spaceId, targetId);
+        if (!tabs.some((target: any) => target.targetId === targetId)) {
+          await this.target(spaceId, targetId);
+        }
         this.touchTab(targetId);
         check();
         const options = args[0] ?? {};
@@ -4741,10 +4759,13 @@ export class LinuxHost {
           frames: SnapshotFrame[],
           diffInput?: any,
         ) =>
-          new LinuxSnapshot((method, params) => {
-            check();
-            return this.chrome.bridge.call(method, params, sessionId);
-          }).snapshot(options, diffInput, frames);
+          new LinuxSnapshot(
+            (method, params) => {
+              check();
+              return this.chrome.bridge.call(method, params, sessionId);
+            },
+            { axEnabled: true },
+          ).snapshot(options, diffInput, frames);
         let sessionId = await this.attachAx(targetId);
         let diffInput: any;
         let diffKey: string | undefined;

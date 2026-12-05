@@ -1,13 +1,23 @@
 # Cairn agent plugin
 
-Package the same `ego-browser` Skill for ten agent hosts. Each distribution
-contains only its host entry points, a complete copy of the canonical Skill,
-and installation instructions for that host.
+Package the same `ego-browser` Skill (`v2.2.1` retained Skill contract, paired
+with the Cairn `v1.3.0` Linux host and synced
+`skills/ego-browser/scripts/{build-deb.sh,install-linux.sh}`) for ten agent
+hosts. Each distribution contains only its host entry points, a complete copy of
+the canonical Skill, and installation instructions for that host.
+
+This plugin is intentionally **pure-Skill** (driving browser automation via
+`cairn nodejs` / `ego-browser nodejs` heredoc scripts). If your host prefers a
+standalone 17-tool JSON-RPC stdio server instead of Skill-driven CLI scripts,
+configure the `cairn` host binary directly per [the root README](../../README.md).
 
 ## Requirements
 
-- macOS or Windows with ego lite installed and open
-- `ego-browser` available on the agent's `PATH`
+- Linux `x86_64` with Cairn `v1.3.0` installed (`cairn` on `PATH`, optionally
+  with `cairn-ego-compat` or `--with-ego-alias` providing `ego-browser`), or a
+  compatible `ego-browser` host
+- Chrome or Chromium (`140-170`); Node.js `22+` for checkout installs (`.deb`
+  releases bundle Node 22)
 - An agent host that can read Skills and execute local shell commands
 
 ## Packaging
@@ -41,11 +51,14 @@ the public plugin directory rejects an archive whose manifest is not at the
 root. The GitHub Copilot ZIP carries its marketplace file the same way, because
 Copilot CLI deprecates installing a plugin directly from a local path.
 
-The three npm packages have separate names and exports so their adapters cannot
-be confused by package caches. They are versioned apart from the plugin:
-`npmVersion` in `package.json` sets their version, while the archive names and
-the Pi gallery image follow the plugin version. All ten packages contain real Skill files;
-none depends on the source checkout.
+The three npm packages keep the retained `@ego-lite/*` adapter names and
+separate exports so their adapters cannot be confused by package caches. Use
+the local `.tgz` archives (or Git install) unless your environment resolves a
+published registry mirror for those names. They are versioned apart from the
+plugin: `npmVersion` in `package.json` sets their version, while the archive
+names and the Pi gallery image follow the plugin version (`v2.2.1` Skill
+contract). All ten packages contain real Skill files; none depends on the
+source checkout.
 
 Every host that reads a plugin logo uses the Skill's
 `assets/logo.png`: Codex `interface.logo`, Claude Code `icon`, Cursor `logo`,
@@ -329,7 +342,16 @@ They load the OpenCode and DeepSeek Harness adapters after extraction outside
 the repository. These checks do not establish end-to-end compatibility in all
 ten host applications.
 
-After installation, confirm that the host discovers ego-browser and can run:
+After installation, confirm that the host discovers `cairn` (`cairn doctor`)
+and can run both `cairn` and the optional `ego-browser` compatibility alias:
+
+```bash
+cairn doctor && cairn nodejs <<'EOF'
+console.log('cairn ready')
+EOF
+```
+
+If `cairn-ego-compat` (`--with-ego-alias`) is installed:
 
 ```bash
 ego-browser nodejs <<'EOF'
@@ -340,9 +362,10 @@ EOF
 ## Development
 
 `skills/ego-browser` here is a copy of the canonical `skills/ego-browser` at the
-repository root, the thin entry Skill. The usage guide it points to lives in
-`package/cairn/skill-body/SKILL.md` and ships with ego lite. Edit only
-the canonical Skill. When a commit stages changes under `skills/ego-browser/`,
+repository root, the thin entry Skill (including synced
+`scripts/build-deb.sh` and `scripts/install-linux.sh`). The usage guide it
+points to lives in `package/cairn/skill-body/SKILL.md` and ships with Cairn
+(`package/cairn`). Edit only the canonical Skill. When a commit stages changes under `skills/ego-browser/`,
 the commit hook refreshes the copy from the staged Skill and stages it too, so
 unstaged edits and untracked drafts never reach the copy. Without the hook,
 refresh the copy yourself:

@@ -890,8 +890,10 @@ export class ChromeCdpPage implements CairnEnginePage {
       cdpOpts as unknown as Record<string, unknown>,
     );
     this.#epoch += 1;
-    const landedUrl = await this.#rawPage.url().catch(() => url);
-    const pageTitle = await this.#rawPage.title().catch(() => "");
+    const [landedUrl, pageTitle] = await Promise.all([
+      this.#rawPage.url().catch(() => url),
+      this.#rawPage.title().catch(() => ""),
+    ]);
     return {
       engine: this.engineKind,
       url: landedUrl,
@@ -920,8 +922,10 @@ export class ChromeCdpPage implements CairnEnginePage {
     const nodes = Array.isArray((raw as any)?.nodes)
       ? ((raw as any).nodes as SemanticNode[])
       : parseSnapshotTextToNodes(text);
-    const currentUrl = await this.#rawPage.url().catch(() => "");
-    const currentTitle = await this.#rawPage.title().catch(() => "");
+    const [currentUrl, currentTitle] = await Promise.all([
+      this.#rawPage.url().catch(() => ""),
+      this.#rawPage.title().catch(() => ""),
+    ]);
 
     return {
       engine: this.engineKind,

@@ -331,6 +331,9 @@ export function chromeArguments(
           ...(env.EGO_CHROME_DISABLE_GPU === "1"
             ? ["--disable-gpu"]
             : ["--enable-gpu"]),
+          ...(env.EGO_CHROME_LOW_MEM === "1"
+            ? ["--disable-dev-shm-usage", "--renderer-process-limit=2"]
+            : []),
           ...(antiDetect ? ["--ozone-override-screen-size=1920,1080"] : []),
         ]
       : ["--ozone-platform-hint=auto", "--no-startup-window"]),

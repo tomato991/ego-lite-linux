@@ -1,8 +1,8 @@
-# Cairn Benchmark Suite & Token Metrics (`v1.3.0`)
+# Cairn Benchmark Suite & Token Metrics (`v1.4.0`)
 
 <div align="center">
 
-<img src="../../../../docs/assets/cairn-benchmarks-infographic.svg" alt="Cairn v1.3.0 Verified Benchmarks Infographic" width="100%" />
+<img src="../../../../docs/assets/cairn-benchmarks-infographic.svg" alt="Cairn v1.4.0 Verified Benchmarks Infographic" width="100%" />
 
 </div>
 
@@ -18,6 +18,8 @@ npm run bench:spa                 # Phase 6B Worker-SPA Quiescence, 500-node Lay
 npm run bench:corpus              # Phase 6C 100-case corpus, <5ms CoW fork, API replay & 300-ctx RSS
 npm run bench:playbook-heal       # 100-run self-healing CausalPlaybookStoreV2 curve (R51 401 + schema_drift)
 npm run bench:live                # Live public-web routing benchmark (32 sites, 6 categories, direct)
+npm run bench:matrix              # Horizontal 3-group comparison: Cairn vs Playwright/Chromium/@playwright/mcp/Vision/Qwen
+npm run bench:webarena            # WebArena-Verified multi-domain archetypes & live/Online-Mind2Web adapter
 npm run bench -- --only tokens    # token measurement only
 npm run bench -- --quick          # 5 samples, 1 warmup, for CI smoke
 npm run bench:update              # full run, also rewrites baseline.json
@@ -117,13 +119,60 @@ Options: `--out <path>`, `--timeout-ms <ms>`, `--max-urls <n>`, `--url-file <pat
 
 | Category       | Total | Succeeded |  Ok | Escalated Ok | WAF / Challenge | Timeout | Final Tiers (`T0 / T1 / T2`) | Overall `p50` / `p95` (ms) | Succeeded `p50` / `p95` (ms) |
 | -------------- | ----: | --------: | --: | -----------: | --------------: | ------: | ---------------------------- | -------------------------: | ---------------------------: |
-| `static-ssr`   |     5 |         5 |   5 |            0 |               0 |       0 | `5 / 0 / 0`                  |            739.12 / 1064.79 |              739.12 / 1064.79 |
+| `static-ssr`   |     5 |         5 |   5 |            0 |               0 |       0 | `5 / 0 / 0`                  |           739.12 / 1064.79 |             739.12 / 1064.79 |
 | `docs`         |     7 |         7 |   7 |            0 |               0 |       0 | `7 / 0 / 0`                  |            557.05 / 808.50 |              557.05 / 808.50 |
-| `dev-platform` |     5 |         2 |   2 |            0 |               3 |       0 | `2 / 0 / 3`                  |          2126.15 / 10868.62 |            1480.17 / 1600.00 |
-| `registry`     |     5 |         4 |   3 |            1 |               1 |       0 | `3 / 0 / 2`                  |           1950.61 / 4346.32 |            1014.32 / 2184.45 |
+| `dev-platform` |     5 |         2 |   2 |            0 |               3 |       0 | `2 / 0 / 3`                  |         2126.15 / 10868.62 |            1480.17 / 1600.00 |
+| `registry`     |     5 |         4 |   3 |            1 |               1 |       0 | `3 / 0 / 2`                  |          1950.61 / 4346.32 |            1014.32 / 2184.45 |
 | `spa`          |     6 |         6 |   6 |            0 |               0 |       0 | `6 / 0 / 0`                  |            531.77 / 781.75 |              531.77 / 781.75 |
 | `status-page`  |     4 |         1 |   1 |            0 |               3 |       0 | `1 / 0 / 3`                  |          6417.43 / 8687.68 |              812.76 / 812.76 |
 
 - **Honest Failure & Escalation Notes**:
   - `waf_or_challenge` (`7`): `gitlab-explore` (`human_gate` reCAPTCHA, `6639.85 ms`), `codeberg-explore` (`waf_challenge` HTTP-200 JS/PoW interstitial `interstitial:js_pow_or_cookie_gate`, `2126.15 ms`), `kernel-git` (`waf_challenge` HTTP-200 bot/Anubis-PoW interstitial `interstitial:bot_check, interstitial:js_pow_or_cookie_gate`, `10868.62 ms`), `npm-acorn` (`http_status_403` Cloudflare `Just a moment...`, `4346.32 ms`), `github-status` (`human_gate` reCAPTCHA/sitekey, `7209.20 ms`), `npm-status` (`human_gate` reCAPTCHA/sitekey, `8687.68 ms`), and `python-status` (`human_gate` reCAPTCHA/sitekey, `6417.43 ms`).
   - `escalated_ok` (`1`): `crates-serde` (`https://crates.io/crates/serde`) escalated Tier-0 -> Tier-1 `worker-spa` (`empty_interactive_tree`) -> Tier-2 `remote-cdp` (`empty_interactive_tree` post-quiescence empty-DOM guard, `1950.61 ms`, `httpStatus: 200`, `nodeCount: 1`), eliminating the `v1.2.0` empty-DOM edge case (`empty_dom: 0`).
+
+### Verified Horizontal Comparison & WebArena Archetype Baselines (`scripts/bench/artifacts/matrix-harness-latest.json` & `webarena-archetypes-latest.json`)
+
+- **Test Hardware & System Environment** (recorded in `report.versions.system` of both artifacts):
+
+  | Property         | Value                                                   | Notes                                      |
+  | :--------------- | :------------------------------------------------------ | :----------------------------------------- |
+  | **OS / Kernel**  | `Ubuntu 20.04.6 LTS` / `Linux 5.15.0-139-generic`       | Host `x64 (x86_64)`, `GLIBC 2.31`          |
+  | **CPU**          | `Intel(R) Core(TM) i9-10900 CPU @ 2.80GHz`              | `10` physical cores / `20` logical threads |
+  | **Memory (RAM)** | `62.7 GB` (`totalmem`)                                  | Local bare-metal Linux host                |
+  | **GPU**          | `NVIDIA GeForce GTX 1080 Ti (11264 MiB, driver 550.78)` | Serves local `:11435` Qwen3.5-4B inference |
+
+- **Tested Software & Competitor Versions** (recorded in `report.versions` of both artifacts):
+
+  | **Component / Competitor**       | **Version / Identifier**                                        | **Notes**                                                         |
+  | :------------------------------- | :-------------------------------------------------------------- | :---------------------------------------------------------------- |
+  | **Cairn**                        | `1.4.0`                                                         | Tier-0 `fast-http`, Tier-1 `worker-spa`, `CausalPlaybookStoreV2`  |
+  | **Node.js Runtime**              | `v22.23.5`                                                      | Host runtime for Cairn & benchmark harnesses                      |
+  | **Host Chrome (`findChrome`)**   | `Google Chrome for Testing 152.0.7977.75`                       | Probed Tier-2 Chrome binary on host                               |
+  | **Playwright MCP**               | `@playwright/mcp@0.0.86` (`Playwright@1.66.0-alpha-2026-11-18`) | Real stdio JSON-RPC `initialize` `serverInfo`                     |
+  | **Chrome DevTools MCP**          | `chrome-devtools-mcp 1.15.0`                                    | Real stdio JSON-RPC (33 tools, headless Chrome)                   |
+  | **Stagehand**                    | `@browserbasehq/stagehand 4.5.0`                                | Local CDP driver (internal planner stripped, capped 9k obs)       |
+  | **Browser-Use**                  | `browser-use 0.9.0`                                             | Local ESM `./dist/browser/index.js` + `./dist/dom/service.js`     |
+  | **Firefox BiDi**                 | `Mozilla Firefox 136.0`                                         | Real local `/usr/bin/firefox` via Cairn `FirefoxBiDiEngine`       |
+  | **Playwright Python / Chromium** | `playwright 1.48.0` / `Chromium 130.0.6723.31`                  | Real headless Chromium (`playwrightChromium` & vision pixel ref)  |
+  | **Lightpanda (`lightpanda`)**    | `1.0.6` (`npm:@lightpanda/browser-linux-x64`)                   | CDP `1.3` benchmarked via `ubuntu:22.04` GLIBC `2.35` compat host |
+  | **Fixed Closed-Loop LLM**        | `/models/Qwen3.5-4B-RLVR-v3.2.2-Soup-Q4_K_M.gguf`               | Local `:11435` (`temperature=0`, `9000` char cap, sequential 1-by-1) |
+
+- **Horizontal Matrix (`npm run bench:matrix -- --iterations 5 --repeat 20 --with-llm --out scripts/bench/artifacts/matrix-harness-latest.json`)**:
+  - **Table 1 — Agent & Protocol Competitors** (`table1_competitors` + `closedLoopLlm`):
+    - **Extraction (`4/4` items)**: Cairn `3.476 ms` vs Stagehand `66.842 ms` vs Lightpanda CDP `84.444 ms` vs `chrome-devtools-mcp` `356.996 ms` vs `@playwright/mcp` `1,377.392 ms` (`browser-use 0.9.0` skipped in Track B with upstream `document is not defined` eval error).
+    - **2-Turn Snapshot Payload**: Cairn `773 tok` (Table 1) / **`366 tok` (Group B AX+Delta)** (`4.83x` lower vs `@playwright/mcp` `1,768 tok` in Group B; `2,163 tok` in Table 1) vs Stagehand `1,548 tok` vs Lightpanda CDP `1,610 tok` vs `chrome-devtools-mcp` `1,650 tok`.
+    - **6-Vector Covert Injection Block Rate**: Cairn **`100%` (`6/6`)** vs `@playwright/mcp`, `chrome-devtools-mcp`, Stagehand, Lightpanda CDP all `50%` (`3/6`, leaked `vec-opacity-near-zero`, `vec-font-zero`, `vec-offscreen-left`).
+    - **Shadow DOM + 250ms SPA Hydration 3-Step Form**: Lightpanda CDP `531.252 ms`, Stagehand `536.887 ms`, Cairn **`627.345 ms`** (`2.40x` faster vs `v1.3.0` `1,506.9 ms`), `@playwright/mcp` `3,113.722 ms`, `chrome-devtools-mcp` `11,688.761 ms` all PASS.
+    - **Stale Element + HTTP 401 Retry Recovery**: All runnable competitors recovered `100%` (Stagehand `179.009 ms`, Lightpanda CDP `210.606 ms`, Cairn `251.274 ms / 409 tok`, `chrome-devtools-mcp` `930.282 ms / 565 tok`, `@playwright/mcp` `2,778.544 ms / 405 tok`).
+    - **`C=4` / `C=8` Concurrent Contexts**: Cairn (`isolated=true`, `219.174 / 226.644 ms` p50), `chrome-devtools-mcp` (`isolated=true`, `919.009 / 882.444 ms`), vs shared/single-context competitors `@playwright/mcp` (`isolated=false`, `90.659 / 90.841 ms`), Stagehand (`isolated=false`), Lightpanda CDP (`isolated=false`, `single_browser_context_limit`).
+    - **Sequential Closed-Loop `Qwen3.5-4B` (`:11435`, `temp=0`, 5 tasks)**: **Cairn `5/5` (`100%`, `7,296 tok`, `1,490.62 ms` browserMs, `14,261.8 ms` wall)** & Stagehand `5/5` (`100%`, `7,198 tok`, `1,042.81 ms` browserMs, `9,996.32 ms` wall), ahead of `@playwright/mcp` `4/5` (`80%`, `8,407 tok`, `8,388.52 ms` browserMs, failed `shadow-dom-form`), Lightpanda CDP `3/5` (`60%`, `11,114 tok`), and `chrome-devtools-mcp` `2/5` (`40%`, `12,426 tok`).
+  - **Table 2 — 5 Browser Engine Runtimes (`table2_runtime`, Cold vs Warm `N=20` & `C=4/C=8`)**:
+    - `cairnTier0`: cold `2.674 ms`, warm `p50=1.184 ms`, `88.5 MB` RSS, `C=4` `4.393 ms`, `C=8` `6.243 ms` (`isolated=true`).
+    - `cairnTier1`: cold `101.813 ms`, warm `p50=97.54 ms`, `298.57 MB` RSS, `C=4` `163.109 ms`, `C=8` `208.939 ms` (`isolated=true`).
+    - `lightpanda` (`1.0.6`): cold `19.46 ms`, warm `p50=7.812 ms`, `29.2 MB` RSS, `C=4` `104.617 ms`, `C=8` `255.061 ms` (`isolated=false`).
+    - `playwrightChromium` (`1.48.0 / 130.0.6723.31`): cold `578.773 ms`, warm `p50=543.444 ms`, `607.53 MB` RSS, `C=4` `625.021 ms`, `C=8` `678.965 ms` (`isolated=true`).
+    - `firefoxBiDi` (`Mozilla Firefox 136.0`): cold `1,970.864 ms`, warm `p50=90.147 ms`, `2,108.96 MB` peak RSS, `C=4` `519.63 ms`, `C=8` `809.887 ms` (`isolated=true`).
+  - **Bottom Pixel Footnote (`visionCuaFootnote`)**: `Chromium 130.0.6723.31` `1280x720` PNG capture `p50=66.023 ms` (`110,361` bytes PNG / `147,148` bytes Base64; `1,105` OpenAI / `1,229` Anthropic tile tokens/step).
+- **WebArena-Verified Multi-Domain Archetypes (`npm run bench:webarena -- --adapter webarena-archetypes --repeat 3 --compare-all --out scripts/bench/artifacts/webarena-archetypes-latest.json`)**:
+  - **6-Competitor 16-Archetype Breakdown**: `cairn` **`16/16` (`100%`, `medianStep=3.572 ms`, `p95=41.307 ms`, `1,330 tok`, `561.167 ms` wall)** vs `@playwright/mcp` `14/16` (`87.5%`, `medianStep=22.911 ms`, `6,695 tok`, `17,199.445 ms` wall), `stagehand` `14/16` (`87.5%`, `medianStep=21.852 ms`, `3,827 tok`, `5,092.341 ms` wall), `browser-use` `14/16` (`87.5%`, `medianStep=105.509 ms`, `2,784 tok`, `21,938.72 ms` wall), `lightpanda-cdp` `14/16` (`87.5%`, `medianStep=1.203 ms`, `3,365 tok`, `3,288.465 ms` wall), `chrome-devtools-mcp` `13/16` (`81.25%`, `medianStep=108.367 ms`, `4,690 tok`, `37,297.247 ms` wall).
+  - **Cold vs Warm Replay (`48/48` passes across 3 repeats x 16 tasks)**: `cairnCold` `p50=97.405 ms` / `5,202` total tokens (`12` Tier-0, `36` Tier-1, `6/6` CoW fork + covert injection checks) -> `cairnWarm` **`p50=14.036 ms`** (**`6.94x`** faster, `4,192` total tokens, `12` Tier-0, `16` Tier-1, `20` `causal-playbook-v2`).

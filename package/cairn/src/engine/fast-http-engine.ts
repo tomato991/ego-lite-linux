@@ -1863,6 +1863,18 @@ export function evaluateEscalationSignals(
     };
   }
 
+  // 4b. Imperative Shadow DOM (attachShadow) requires native browser AX flattening
+  if (/\.attachShadow\s*\(/.test(execScriptCorpus)) {
+    return {
+      shouldEscalate: true,
+      reason: "unsupported_api",
+      confidence: 0.94,
+      detail: "Shadow DOM (attachShadow) detected in executable script",
+      signals: ["dom:attach_shadow"],
+      recommendedTarget: "chrome-cdp",
+    };
+  }
+
   // 5. Empty SPA shell requiring JS hydration
   const hasNextSsr =
     parsed?.structuredData.nextData !== undefined ||

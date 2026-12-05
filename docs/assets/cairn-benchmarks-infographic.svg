@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" role="img" aria-labelledby="bench-title bench-desc">
-  <title id="bench-title">Cairn v1.3.0 Verified Benchmark Suite Infographic</title>
-  <desc id="bench-desc">Bento grid infographic presenting verified Cairn v1.3.0 benchmarks across 100-run self-healing playbooks, snapshot token compression, 6-scenario Agent-OS efficiency, tri-tier latency and 32-site online live-web hardening, 300-context concurrency, persistent diff baselines, and Linux deb release CI.</desc>
+  <title id="bench-title">Cairn v1.4.0 Verified Benchmark Suite Infographic</title>
+  <desc id="bench-desc">Bento grid infographic presenting verified Cairn v1.4.0 benchmarks across 100-run self-healing playbooks, snapshot token compression, 6-scenario Agent-OS efficiency, tri-tier latency and 32-site online live-web hardening, 300-context concurrency, persistent diff baselines, and Linux deb release CI.</desc>
   <defs>
     <radialGradient id="obs-bg" cx="0.28" cy="0.18" r="0.95">
       <stop offset="0%" stop-color="#161D2D" />
@@ -61,7 +61,7 @@
         <polygon points="256,104 310,162 304,184 256,177" fill="#94A3B8" />
         <polygon points="256,59 261,70 272,75 261,80 256,91 251,80 240,75 251,70" fill="#E0F7FF" />
       </g>
-      <text x="48" y="20" fill="#F4F6FA" font-size="18" font-weight="700">Cairn v1.3.0 Verified Benchmark Suite</text>
+      <text x="48" y="20" fill="#F4F6FA" font-size="18" font-weight="700">Cairn v1.4.0 Verified Benchmark Suite</text>
       <text x="48" y="38" fill="#9AA9BE" font-size="11.5">Measured artifacts: playbook-heal-100-latest.json, latest.json, agent-bench-latest.json &amp; live-web-latest.json</text>
 
       <rect x="842" y="6" width="302" height="28" rx="14" fill="#111827" stroke="#34D399" stroke-opacity="0.5" />
@@ -98,7 +98,7 @@
       <!-- Tile 5 -->
       <rect x="926" y="0" width="218" height="82" rx="12" fill="#111827" fill-opacity="0.86" stroke="#38BDF8" stroke-opacity="0.48" />
       <text x="942" y="23" fill="#9AA9BE" font-size="10.5" font-weight="700" letter-spacing="0.8">COW FORK &amp; 300-CTX</text>
-      <text x="942" y="52" fill="#7DD3FC" font-size="23" font-weight="800">1.26 ms / 73 KB</text>
+      <text x="942" y="52" fill="#7DD3FC" font-size="20" font-weight="800">1.26 ms / 73 KB</text>
       <text x="942" y="70" fill="#CBD5E1" font-size="10.5">p95=3.10ms · +21.43MB / 300 ctx</text>
     </g>
 
@@ -106,8 +106,8 @@
     <!-- Card A: 100-Run Self-Healing Latency Curve -->
     <g transform="translate(28, 170)">
       <rect x="0" y="0" width="562" height="246" rx="14" fill="#111827" fill-opacity="0.86" stroke="url(#card-bevel)" stroke-width="1.2" />
-      <text x="18" y="25" fill="#64D2FF" font-size="11.5" font-weight="700" letter-spacing="0.6">CARD A · 100-RUN SELF-HEALING LATENCY CURVE</text>
-      <text x="362" y="25" fill="#9AA9BE" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">playbook-heal-100-latest.json</text>
+      <text x="18" y="25" fill="#64D2FF" font-size="11.5" font-weight="700" letter-spacing="0.4">CARD A · 100-RUN SELF-HEALING LATENCY CURVE</text>
+      <text x="544" y="25" text-anchor="end" fill="#9AA9BE" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">playbook-heal-100-latest.json</text>
       <line x1="18" y1="35" x2="544" y2="35" stroke="#FFFFFF" stroke-opacity="0.08" />
 
       <!-- Y-Axis Gridlines (0..160 ms, y_bottom=184, y_top=48, 0.85 px/ms) -->
@@ -124,10 +124,9 @@
       <text x="50" y="187" text-anchor="end" fill="#9AA9BE" font-size="9.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">0ms</text>
 
       <!-- X-Axis Ticks -->
-      <text x="56" y="195" text-anchor="middle" fill="#9AA9BE" font-size="9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">Run 1</text>
+      <text x="58" y="196" text-anchor="start" fill="#9AA9BE" font-size="9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">Run 1</text>
       <text x="173.3" y="195" text-anchor="middle" fill="#9AA9BE" font-size="9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">Run 25</text>
-      <text x="291" y="195" text-anchor="middle" fill="#9AA9BE" font-size="9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">50</text>
-      <text x="307" y="195" text-anchor="middle" fill="#FCD34D" font-size="9" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">51</text>
+      <text x="300.4" y="195" text-anchor="middle" fill="#FCD34D" font-size="9" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">R51</text>
       <text x="417.8" y="195" text-anchor="middle" fill="#9AA9BE" font-size="9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">Run 75</text>
       <text x="530" y="195" text-anchor="end" fill="#9AA9BE" font-size="9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">Run 100</text>
 
@@ -145,9 +144,9 @@
       <text x="64" y="56" fill="#7DD3FC" font-size="9.5" font-weight="700">R1 Cold: 149.1ms</text>
 
       <circle cx="300.4" cy="77.5" r="4.5" fill="#F5B041" stroke="#0B0F19" stroke-width="1.2" />
-      <rect x="309" y="79" width="152" height="28" rx="6" fill="#291E0D" stroke="#F5B041" stroke-opacity="0.65" />
+      <rect x="309" y="79" width="166" height="28" rx="6" fill="#291E0D" stroke="#F5B041" stroke-opacity="0.65" />
       <text x="316" y="91" fill="#FCD34D" font-size="9.5" font-weight="700">R51 401 Heal: 125.2ms</text>
-      <text x="316" y="102" fill="#FDE68A" font-size="9">+schema_drift (3): 132.3ms</text>
+      <text x="316" y="102" fill="#FDE68A" font-size="9">+schema_drift probe: 132.3ms</text>
 
       <text x="178" y="168" text-anchor="middle" fill="#7DD3FC" font-size="9.5" font-weight="600">R2-50: 49 hits (p50 1.49ms)</text>
       <text x="422" y="168" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-weight="600">R52-100: 49 hits (p50 1.26ms)</text>
@@ -160,8 +159,8 @@
     <!-- Card B: Snapshot Compression & Agent-OS Bench -->
     <g transform="translate(610, 170)">
       <rect x="0" y="0" width="562" height="246" rx="14" fill="#111827" fill-opacity="0.86" stroke="url(#card-bevel)" stroke-width="1.2" />
-      <text x="18" y="25" fill="#34D399" font-size="11.5" font-weight="700" letter-spacing="0.6">CARD B · SNAPSHOT COMPRESSION &amp; AGENT-OS BENCH</text>
-      <text x="360" y="25" fill="#9AA9BE" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">latest.json · agent-bench</text>
+      <text x="18" y="25" fill="#34D399" font-size="11.2" font-weight="700" letter-spacing="0.3">CARD B · SNAPSHOT COMPRESSION &amp; AGENT-OS BENCH</text>
+      <text x="544" y="25" text-anchor="end" fill="#9AA9BE" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">latest.json · agent-bench</text>
       <line x1="18" y1="35" x2="544" y2="35" stroke="#FFFFFF" stroke-opacity="0.08" />
 
       <!-- Top Half: Snapshot Compression -->
@@ -203,8 +202,8 @@
     <!-- Card C: Tri-Tier Kernels & Live-Web Hardening -->
     <g transform="translate(28, 430)">
       <rect x="0" y="0" width="562" height="234" rx="14" fill="#111827" fill-opacity="0.86" stroke="url(#card-bevel)" stroke-width="1.2" />
-      <text x="18" y="25" fill="#F5B041" font-size="11.5" font-weight="700" letter-spacing="0.6">CARD C · TRI-TIER KERNELS &amp; LIVE-WEB HARDENING</text>
-      <text x="398" y="25" fill="#9AA9BE" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">v1.3.0 Routing &amp; Guards</text>
+      <text x="18" y="25" fill="#F5B041" font-size="11.5" font-weight="700" letter-spacing="0.4">CARD C · TRI-TIER KERNELS &amp; LIVE-WEB HARDENING</text>
+      <text x="544" y="25" text-anchor="end" fill="#9AA9BE" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">v1.4.0 Routing &amp; Guards</text>
       <line x1="18" y1="35" x2="544" y2="35" stroke="#FFFFFF" stroke-opacity="0.08" />
 
       <text x="18" y="56" fill="#F4F6FA" font-size="11" font-weight="600">FastHttp (Tier-0)</text>
@@ -235,8 +234,8 @@
     <!-- Card D: Scale, Persistent Diffs & Release CI -->
     <g transform="translate(610, 430)">
       <rect x="0" y="0" width="562" height="234" rx="14" fill="#111827" fill-opacity="0.86" stroke="url(#card-bevel)" stroke-width="1.2" />
-      <text x="18" y="25" fill="#A78BFA" font-size="11.5" font-weight="700" letter-spacing="0.6">CARD D · SCALE, PERSISTENT DIFFS &amp; RELEASE CI</text>
-      <text x="396" y="25" fill="#9AA9BE" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">v1.3.0 Production Hardening</text>
+      <text x="18" y="25" fill="#A78BFA" font-size="11.5" font-weight="700" letter-spacing="0.4">CARD D · SCALE, PERSISTENT DIFFS &amp; RELEASE CI</text>
+      <text x="544" y="25" text-anchor="end" fill="#9AA9BE" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">v1.4.0 Production Hardening</text>
       <line x1="18" y1="35" x2="544" y2="35" stroke="#FFFFFF" stroke-opacity="0.08" />
 
       <!-- Tile D1 -->
@@ -247,18 +246,18 @@
       <!-- Tile D2 -->
       <rect x="18" y="106" width="526" height="52" rx="8" fill="#0B1322" stroke="#A78BFA" stroke-opacity="0.38" />
       <text x="32" y="125" fill="#C4B5FD" font-size="11.5" font-weight="700">Persistent Diff Baselines &amp; Frame-Scoped Isolation</text>
-      <text x="32" y="143" fill="#CBD5E1" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">diff-baselines.json (atomic 0o600, LRU 64, 24h TTL) · frameId OOPIF/iframe isolation</text>
+      <text x="32" y="143" fill="#CBD5E1" font-size="9.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">diff-baselines.json (atomic 0o600, LRU 64, 24h TTL) · frameId OOPIF/iframe isolation</text>
 
       <!-- Tile D3 -->
       <rect x="18" y="166" width="526" height="52" rx="8" fill="#0B1322" stroke="#34D399" stroke-opacity="0.4" />
       <text x="32" y="185" fill="#6EE7B7" font-size="11.5" font-weight="700">Automated Linux .deb Release CI &amp; 19-Check Doctor</text>
-      <text x="32" y="203" fill="#CBD5E1" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">cairn + cairn-ego-compat .deb + SHA256SUMS · cairn doctor (19 checks) · 17 MCP tools</text>
+      <text x="32" y="203" fill="#CBD5E1" font-size="9.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">cairn + cairn-ego-compat .deb + SHA256SUMS · cairn doctor (19 checks) · 17 MCP tools</text>
     </g>
 
     <!-- Footer Strip -->
     <g transform="translate(28, 676)">
       <rect x="0" y="0" width="1144" height="26" rx="8" fill="#0D1422" stroke="#FFFFFF" stroke-opacity="0.09" />
-      <text x="572" y="17" text-anchor="middle" fill="#9AA9BE" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">Cairn v1.3.0 · Linux x86_64 · Node &gt;=22 · CfT 152 / Firefox 136 BiDi · 0o700/0o600 Zero-Plaintext · tokens_v1</text>
+      <text x="572" y="17" text-anchor="middle" fill="#9AA9BE" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">Cairn v1.4.0 · Linux x86_64 · Node &gt;=22 · CfT 152 / Firefox 136 BiDi · 0o700/0o600 Zero-Plaintext · tokens_v1</text>
     </g>
 
     <!-- Outer Top-Lit Bevel Frame -->

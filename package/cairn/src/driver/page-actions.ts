@@ -352,27 +352,50 @@ export async function clickInPage(
           { hitTest: !options.force && !target.frameId },
         );
       }
-      await dispatchMouseEvent(services, target.sessionId, {
-        type: "mousePressed",
-        x: point.x,
-        y: point.y,
-        button,
-        buttons,
-        modifiers,
-        clickCount: count,
-      });
-      if (options.delay) await services.sleep(options.delay);
-      await dispatchMouseEvent(services, target.sessionId, {
-        type: "mouseReleased",
-        x: point.x,
-        y: point.y,
-        button,
-        buttons: 0,
-        modifiers,
-        clickCount: count,
-      });
-      if (options.delay && count < clickCount) {
+      if (options.delay) {
+        await dispatchMouseEvent(services, target.sessionId, {
+          type: "mousePressed",
+          x: point.x,
+          y: point.y,
+          button,
+          buttons,
+          modifiers,
+          clickCount: count,
+        });
         await services.sleep(options.delay);
+        await dispatchMouseEvent(services, target.sessionId, {
+          type: "mouseReleased",
+          x: point.x,
+          y: point.y,
+          button,
+          buttons: 0,
+          modifiers,
+          clickCount: count,
+        });
+        if (count < clickCount) {
+          await services.sleep(options.delay);
+        }
+      } else {
+        await Promise.all([
+          dispatchMouseEvent(services, target.sessionId, {
+            type: "mousePressed",
+            x: point.x,
+            y: point.y,
+            button,
+            buttons,
+            modifiers,
+            clickCount: count,
+          }),
+          dispatchMouseEvent(services, target.sessionId, {
+            type: "mouseReleased",
+            x: point.x,
+            y: point.y,
+            button,
+            buttons: 0,
+            modifiers,
+            clickCount: count,
+          }),
+        ]);
       }
     }
   } finally {
@@ -404,13 +427,8 @@ export async function fillInPage(
     iframeSessions,
     { strict: true, actionability: "enabled" },
   );
-  let actionObjectId: string | undefined;
+  let actionObjectId: string | undefined = resolved.objectId;
   try {
-    actionObjectId = await resolveFillActionTarget(
-      services,
-      resolved.sessionId,
-      resolved.objectId,
-    );
     await scrollElementIntoView(
       services,
       resolved.sessionId,
@@ -420,7 +438,7 @@ export async function fillInPage(
       sessionId,
       iframeSessions,
     );
-    const preparationSource = `function fillPreparation(value, clearFirst) {
+    const preparationSource = `function fillPreparation(value, clearFirst, allowRetarget) {
       ${ACTION_TARGET_STATE_HELPERS}
       if (!this.isConnected) return { error: "element is not connected" };
       const visibleCursorPoint = () => {
@@ -469,6 +487,7 @@ export async function fillInPage(
           return { status: "done", kind: "input", cursorPoint: visibleCursorPoint() };
         }
       } else if (tag !== "textarea" && !this.isContentEditable) {
+        if (allowRetarget) return { status: "retarget" };
         return { error: "element is not an input, textarea, or contenteditable element" };
       }
 
@@ -494,13 +513,17 @@ export async function fillInPage(
       }
       return details;
     }`;
-    const prepare = async () => {
+    const prepare = async (allowRetarget: boolean) => {
       const preparation = await services.cdp(
         "Runtime.callFunctionOn",
         {
           functionDeclaration: preparationSource,
           objectId: actionObjectId,
-          arguments: [{ value }, { value: clearFirst }],
+          arguments: [
+            { value },
+            { value: clearFirst },
+            { value: allowRetarget },
+          ],
           returnByValue: true,
           awaitPromise: false,
         },
@@ -508,7 +531,24 @@ export async function fillInPage(
       );
       return runtimeValue(preparation, preparationSource);
     };
-    let result = await prepare();
+    let result = await prepare(true);
+    if (result?.status === "retarget") {
+      actionObjectId = await resolveFillActionTarget(
+        services,
+        resolved.sessionId,
+        resolved.objectId,
+      );
+      await scrollElementIntoView(
+        services,
+        resolved.sessionId,
+        actionObjectId,
+        resolved.frameId,
+        "page.fill",
+        sessionId,
+        iframeSessions,
+      );
+      result = await prepare(false);
+    }
     if (typeof result?.error === "string") {
       throw fillPreparationError(result.error);
     }
@@ -528,12 +568,6 @@ export async function fillInPage(
       throw new Error("page.fill received an invalid preparation result");
     }
 
-    await assertElementEnabled(
-      services,
-      resolved.sessionId,
-      actionObjectId,
-      "page.fill",
-    );
     await dispatchFillInput(services, resolved.sessionId, value, clearFirst);
     let outcome = await verifyFillOutcome(
       services,
@@ -563,19 +597,13 @@ export async function fillInPage(
         sessionId,
         iframeSessions,
       );
-      result = await prepare();
+      result = await prepare(false);
       if (typeof result?.error === "string") {
         throw fillPreparationError(result.error);
       }
       if (result?.status !== "needsinput") {
         throw new Error("page.fill received an invalid preparation result");
       }
-      await assertElementEnabled(
-        services,
-        resolved.sessionId,
-        actionObjectId,
-        "page.fill",
-      );
       await dispatchFillInput(services, resolved.sessionId, value, clearFirst);
       outcome = await verifyFillOutcome(
         services,
@@ -925,18 +953,7 @@ async function clickResolvedElement(
     pageSessionId,
     iframeSessions,
   });
-  await assertElementReceivesPointerEvents(
-    services,
-    sessionId,
-    objectId,
-    point.local,
-  );
-  await assertSafeFillActivationTarget(
-    services,
-    sessionId,
-    objectId,
-    point.local,
-  );
+  await assertFillClickTargetReady(services, sessionId, objectId, point.local);
   await dispatchMouseEvent(services, sessionId, {
     type: "mouseMoved",
     x: point.x,
@@ -956,27 +973,29 @@ async function clickResolvedElement(
       modifiers: 0,
     });
   }
-  await dispatchMouseEvent(services, sessionId, {
-    type: "mousePressed",
-    x: point.x,
-    y: point.y,
-    button: "left",
-    buttons: 1,
-    modifiers: 0,
-    clickCount: 1,
-  });
-  await dispatchMouseEvent(services, sessionId, {
-    type: "mouseReleased",
-    x: point.x,
-    y: point.y,
-    button: "left",
-    buttons: 0,
-    modifiers: 0,
-    clickCount: 1,
-  });
+  await Promise.all([
+    dispatchMouseEvent(services, sessionId, {
+      type: "mousePressed",
+      x: point.x,
+      y: point.y,
+      button: "left",
+      buttons: 1,
+      modifiers: 0,
+      clickCount: 1,
+    }),
+    dispatchMouseEvent(services, sessionId, {
+      type: "mouseReleased",
+      x: point.x,
+      y: point.y,
+      button: "left",
+      buttons: 0,
+      modifiers: 0,
+      clickCount: 1,
+    }),
+  ]);
 }
 
-async function assertSafeFillActivationTarget(
+async function assertFillClickTargetReady(
   services: PageActionServices,
   sessionId: string,
   objectId: string,
@@ -984,16 +1003,25 @@ async function assertSafeFillActivationTarget(
 ): Promise<void> {
   const expression = `function safeFillActivationTarget(point) {
     ${HIT_TARGET_HELPERS}
-    if (!this.isConnected) return { error: "the editor is not connected" };
+    if (!this.isConnected) {
+      return { kind: "transient", error: "element is not connected" };
+    }
+    const interceptor = interceptingElementAtPoint(this, point);
+    if (interceptor) {
+      return {
+        kind: "transient",
+        error: describeHitTarget(interceptor) + " intercepts pointer events",
+      };
+    }
     const hit = hitElementAtPoint(this, point);
     let current = hit;
     while (current && current !== this) {
       if (isExplicitInteractiveElement(current)) {
-        return { error: describeHitTarget(current) };
+        return { kind: "permanent", error: describeHitTarget(current) };
       }
       current = composedParent(current);
     }
-    return { safe: true };
+    return { ok: true };
   }`;
   const response = await services.cdp(
     "Runtime.callFunctionOn",
@@ -1008,6 +1036,17 @@ async function assertSafeFillActivationTarget(
   );
   const result = runtimeValue(response, expression);
   if (typeof result?.error === "string") {
+    if (
+      result.kind === "transient" ||
+      (!result.kind &&
+        (result.error === "element is not connected" ||
+          result.error.includes("intercepts pointer events")))
+    ) {
+      throw new ElementResolutionError(
+        `page.click failed: ${result.error}`,
+        "transient",
+      );
+    }
     throw new ElementResolutionError(
       `page.fill cannot safely activate the editor because ${result.error} would receive the click`,
       "permanent",
@@ -1372,10 +1411,7 @@ async function resolveElementPoint(
   const pointExpression = position
     ? "({x:rect.x+position.x,y:rect.y+position.y})"
     : "actionPointForElement(this)";
-  const settleExpression =
-    stability === "none"
-      ? ""
-      : `await new Promise((resolve) => {
+  const frameSettleExpression = `await new Promise((resolve) => {
       let settled = false;
       const finish = () => {
         if (settled) return;
@@ -1385,7 +1421,16 @@ async function resolveElementPoint(
       };
       const timer = setTimeout(finish, 100);
       requestAnimationFrame(() => requestAnimationFrame(finish));
-    });
+    });`;
+  const settleExpression =
+    stability === "none"
+      ? ""
+      : stability === "recompute"
+        ? `if (typeof this.getAnimations === "function" && this.getAnimations().length > 0) {
+      ${frameSettleExpression}
+    }
+    rect = this.getBoundingClientRect();`
+        : `${frameSettleExpression}
     rect = this.getBoundingClientRect();`;
   const strictStabilityExpression =
     stability === "strict"
@@ -1834,40 +1879,6 @@ async function assertClickTargetActionable(
   if (typeof result?.error === "string") {
     throw new ElementResolutionError(
       `${actionName} failed: ${result.error}`,
-      "transient",
-    );
-  }
-}
-
-async function assertElementReceivesPointerEvents(
-  services: PageActionServices,
-  sessionId: string,
-  objectId: string,
-  point: { x: number; y: number },
-): Promise<void> {
-  const expression = `function(point) {
-    ${HIT_TARGET_HELPERS}
-    if (!this.isConnected) return { error: "element is not connected" };
-    const interceptor = interceptingElementAtPoint(this, point);
-    return interceptor
-      ? { error: describeHitTarget(interceptor) + " intercepts pointer events" }
-      : { ok: true };
-  }`;
-  const response = await services.cdp(
-    "Runtime.callFunctionOn",
-    {
-      functionDeclaration: expression,
-      objectId,
-      arguments: [{ value: point }],
-      returnByValue: true,
-      awaitPromise: false,
-    },
-    sessionId,
-  );
-  const result = runtimeValue(response, expression);
-  if (typeof result?.error === "string") {
-    throw new ElementResolutionError(
-      `page.click failed: ${result.error}`,
       "transient",
     );
   }

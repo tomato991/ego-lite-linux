@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-labelledby="agentos-title agentos-desc">
-  <title id="agentos-title">Cairn v1.3.0 Agent-OS &amp; Self-Healing Causal Playbooks</title>
-  <desc id="agentos-desc">Two-panel architecture diagram of Cairn v1.3.0 showing the Agent-OS 7 cognitive super-tools 4-stage pipeline with persistent diff-baselines.json, frameId isolation, and HTTP-200 PoW/bot escalation on the left, and the CausalPlaybookStoreV2 100-run verified closed-loop execution and self-healing flow on the right.</desc>
+  <title id="agentos-title">Cairn v1.4.0 Agent-OS &amp; Self-Healing Causal Playbooks</title>
+  <desc id="agentos-desc">Two-panel architecture diagram of Cairn v1.4.0 showing the Agent-OS 7 cognitive super-tools 4-stage pipeline with persistent diff-baselines.json, frameId isolation, and HTTP-200 PoW/bot escalation on the left, and the CausalPlaybookStoreV2 100-run verified closed-loop execution and self-healing flow on the right.</desc>
   <defs>
     <radialGradient id="obs-bg" cx="0.28" cy="0.20" r="0.92">
       <stop offset="0%" stop-color="#161D2D" />
@@ -77,7 +77,7 @@
         <polygon points="256,59 261,70 272,75 261,80 256,91 251,80 240,75 251,70" fill="#E0F7FF" />
       </g>
 
-      <text x="50" y="21" fill="#F4F6FA" font-size="18" font-weight="700" letter-spacing="0.3">Cairn v1.3.0 Agent-OS &amp; Self-Healing Causal Playbooks</text>
+      <text x="50" y="21" fill="#F4F6FA" font-size="18" font-weight="700" letter-spacing="0.3">Cairn v1.4.0 Agent-OS &amp; Self-Healing Causal Playbooks</text>
       <text x="50" y="39" fill="#9AA9BE" font-size="11.5">7 Cognitive Super-Tools + CausalPlaybookStoreV2 (100-Run 32.58x Amortized / 88.54x Warm Replay)</text>
 
       <rect x="818" y="6" width="326" height="28" rx="14" fill="#0B221D" stroke="#34D399" stroke-opacity="0.52" />
@@ -107,7 +107,7 @@
         <text x="227" y="19" text-anchor="middle" fill="#E0F2FE" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">sense</text>
         <rect x="266" y="6" width="84" height="19" rx="5" fill="#0E293D" stroke="#64D2FF" stroke-opacity="0.55" />
         <text x="308" y="19" text-anchor="middle" fill="#E0F2FE" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">diagnose</text>
-        <text x="50" y="43" fill="#CBD5E1" font-size="11">Semantic diff-baselines.json (0o600, LRU 64) + frameId iframe/OOPIF isolation</text>
+        <text x="50" y="43" fill="#CBD5E1" font-size="10.5">Semantic diff-baselines.json (0o600, LRU 64, 24h TTL) + frameId OOPIF isolation</text>
       </g>
 
       <!-- Stage 2 -->
@@ -154,12 +154,9 @@
       <text x="34" y="366" fill="#A7F3D0" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">110,045 -&gt; 10,965 tokens_v1 (10.04x) · S6 Safety 3/3 gates</text>
 
       <rect x="20" y="384" width="518" height="44" rx="10" fill="#0B1322" stroke="#64D2FF" stroke-opacity="0.42" />
-      <text x="34" y="402" fill="#7DD3FC" font-size="11.5" font-weight="700">v1.3.0 Live-Web &amp; CI: HTTP-200 PoW/Bot Guard + Empty-DOM Tier-2 Escalation</text>
+      <text x="34" y="402" fill="#7DD3FC" font-size="11.2" font-weight="700">25/32 PASS (0 empty_dom): HTTP-200 PoW/Bot Guard + Tier-2 Escalation</text>
       <text x="34" y="419" fill="#9AA9BE" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">19-Check cairn doctor · Automated .deb + cairn-ego-compat + SHA256SUMS CI</text>
     </g>
-
-    <!-- Connector between Left and Right Panels -->
-    <line x1="586" y1="376" x2="610" y2="376" stroke="#34D399" stroke-width="2.2" marker-end="url(#arrow-emerald)" />
 
     <!-- RIGHT PANEL: CausalPlaybookStoreV2 & 100-Run Closed Loop -->
     <g transform="translate(614, 88)">
@@ -189,8 +186,7 @@
 
       <!-- Left Branch: Emerald Fast Path -->
       <g transform="translate(20, 194)">
-        <rect x="0" y="0" width="248" height="164" rx="12" fill="#071F19" stroke="#34D399" stroke-opacity="0.68" stroke-width="1.5" filter="url(#glow-soft)" />
-        <rect x="0" y="0" width="248" height="164" rx="12" fill="#071F19" stroke="#34D399" stroke-opacity="0.72" stroke-width="1.4" />
+        <rect x="0" y="0" width="248" height="164" rx="12" fill="#071F19" stroke="#34D399" stroke-opacity="0.72" stroke-width="1.5" filter="url(#glow-soft)" />
         <rect x="14" y="12" width="166" height="19" rx="5" fill="#063529" stroke="#34D399" stroke-opacity="0.6" />
         <text x="97" y="25" text-anchor="middle" fill="#6EE7B7" font-size="10" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">2xx OK · 98/100 HITS</text>
         <text x="14" y="50" fill="#F4F6FA" font-size="15" font-weight="700">Emerald Fast Path</text>
@@ -218,9 +214,12 @@
 
       <!-- Closed-loop return bar at bottom of Right Panel -->
       <path d="M 414 358 L 414 396 L 144 396 L 144 362" fill="none" stroke="url(#heal-return)" stroke-width="2.4" marker-end="url(#arrow-emerald)" />
-      <rect x="118" y="382" width="322" height="28" rx="14" fill="#0B1322" stroke="#A78BFA" stroke-opacity="0.6" />
-      <text x="279" y="400" text-anchor="middle" fill="#EDE9FE" font-size="10.5" font-weight="700">Atomic V2 Bump -&gt; Next 49 Runs Fast-Path at 1.26ms</text>
+      <rect x="160" y="382" width="238" height="28" rx="14" fill="#0B1322" stroke="#A78BFA" stroke-opacity="0.6" />
+      <text x="279" y="400" text-anchor="middle" fill="#EDE9FE" font-size="10" font-weight="700">Atomic V2 Bump -&gt; 49 Runs @ 1.26ms</text>
     </g>
+
+    <!-- Connector from Stage 4 (566, 376) into Zero-Plaintext Atomic Store Gate (634, 163) -->
+    <path d="M 566 376 L 599 376 L 599 163 L 631 163" fill="none" stroke="#34D399" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arrow-emerald)" />
 
     <!-- Outer Top-Lit Bevel Frame -->
     <rect x="9" y="9" width="1182" height="542" rx="21" fill="none" stroke="url(#bevel-stroke)" stroke-width="2" />

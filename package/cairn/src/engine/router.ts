@@ -97,6 +97,8 @@ export interface HybridEngineRouterOptions {
   firefoxBiDi?: CairnEngine;
   externalProc?: CairnEngine;
   defaultPreference?: EnginePreference;
+  predictiveRouting?: boolean;
+  predictiveCacheMaxEntries?: number;
   heavyJsDomains?: readonly (string | RegExp)[];
   fastHttpDomains?: readonly (string | RegExp)[];
   spaDomains?: readonly (string | RegExp)[];
@@ -105,6 +107,26 @@ export interface HybridEngineRouterOptions {
   externalProcDomains?: readonly (string | RegExp)[];
   savedMemoryPerTier0Mb?: number;
   savedMemoryPerTier1Mb?: number;
+}
+
+export interface PredictiveRouteEntry {
+  engine: EngineKind;
+  reason: string;
+  hits: number;
+  updatedAt: number;
+}
+
+export function normalizePredictiveRouteKey(rawUrl: string): string | null {
+  if (!rawUrl || rawUrl === "about:blank") return null;
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return null;
+    }
+    return `${parsed.origin}${parsed.pathname}`;
+  } catch {
+    return null;
+  }
 }
 
 export interface RouterTelemetrySnapshot {
@@ -117,6 +139,7 @@ export interface RouterTelemetrySnapshot {
   externalProcCount: number;
   escalatedCount: number;
   directChromeCount: number;
+  predictiveHitCount: number;
   forkCount: number;
   avgForkMs: number;
   totalEscalationMs: number;
@@ -384,6 +407,7 @@ class RouterTelemetryRecorder {
   tier1EscalatedOutCount = 0;
   escalatedCount = 0;
   directChromeCount = 0;
+  predictiveHitCount = 0;
   forkCount = 0;
   totalForkMs = 0;
   totalEscalationMs = 0;
@@ -429,6 +453,10 @@ class RouterTelemetryRecorder {
 
   recordDirectChrome(): void {
     this.directChromeCount += 1;
+  }
+
+  recordPredictiveHit(): void {
+    this.predictiveHitCount += 1;
   }
 
   recordFork(elapsedMs: number): void {
@@ -500,6 +528,7 @@ class RouterTelemetryRecorder {
       externalProcCount: this.externalProcCount,
       escalatedCount: this.escalatedCount,
       directChromeCount: this.directChromeCount,
+      predictiveHitCount: this.predictiveHitCount,
       forkCount: this.forkCount,
       avgForkMs,
       totalEscalationMs: this.totalEscalationMs,
@@ -612,11 +641,50 @@ export class RoutedEnginePage implements CairnEnginePage {
     opts?: EngineNavigateOpts,
   ): Promise<EngineNavigateResult> {
     const preFlight = this.#router.decideRoute(url, this.#preference);
+    const predictedEngine = preFlight.reason.startsWith(
+      "predictive route cache:",
+    )
+      ? preFlight.selected
+      : undefined;
+    let cachedCurrentUrl: string | undefined;
+    const readCurrentUrl = async (): Promise<string> => {
+      if (cachedCurrentUrl === undefined) {
+        cachedCurrentUrl = await this.#delegate
+          .url()
+          .catch(() => "about:blank");
+      }
+      return cachedCurrentUrl;
+    };
+    let allowWorkerSpaCrossRouteFastHttp = false;
+    if (
+      this.#preference === "auto" &&
+      predictedEngine === undefined &&
+      this.#delegate.engineKind === "worker-spa" &&
+      preFlight.selected === "fast-http" &&
+      this.#router.hasEngine("fast-http")
+    ) {
+      const currentUrl = await readCurrentUrl();
+      if (!currentUrl || currentUrl === "about:blank") {
+        allowWorkerSpaCrossRouteFastHttp = true;
+      } else {
+        try {
+          const curParsed = new URL(currentUrl);
+          const nextParsed = new URL(url, curParsed);
+          allowWorkerSpaCrossRouteFastHttp =
+            curParsed.origin !== nextParsed.origin ||
+            curParsed.pathname !== nextParsed.pathname;
+        } catch {
+          allowWorkerSpaCrossRouteFastHttp = currentUrl !== url;
+        }
+      }
+    }
     const shouldPreFlightSwitch =
       preFlight.selected !== this.#delegate.engineKind &&
       this.#router.hasEngine(preFlight.selected) &&
       (this.#preference !== "auto" ||
+        predictedEngine !== undefined ||
         this.#delegate.engineKind === "fast-http" ||
+        allowWorkerSpaCrossRouteFastHttp ||
         (this.#delegate.engineKind === "worker-spa" &&
           (preFlight.selected === "chrome-cdp" ||
             preFlight.selected === "remote-cdp" ||
@@ -624,7 +692,7 @@ export class RoutedEnginePage implements CairnEnginePage {
             preFlight.selected === "external-proc")));
 
     if (shouldPreFlightSwitch) {
-      const currentUrl = await this.#delegate.url().catch(() => "about:blank");
+      const currentUrl = await readCurrentUrl();
       if (!currentUrl || currentUrl === "about:blank") {
         await this.#switchBlankDelegate(
           preFlight.selected,
@@ -657,7 +725,8 @@ export class RoutedEnginePage implements CairnEnginePage {
 
     const visited = new Set<EngineKind>([this.#delegate.engineKind]);
     let hops = 0;
-    let lastHint: EscalationSentinelResult | undefined;
+    let lastUnresolvedHint: EscalationSentinelResult | undefined;
+    let lastResolvedHint: EscalationSentinelResult | undefined;
     let accumulatedElapsedMs = navResult.elapsedMs ?? 0;
 
     while (hops < MAX_ESCALATION_HOPS) {
@@ -674,6 +743,7 @@ export class RoutedEnginePage implements CairnEnginePage {
         hint,
       );
       if (targetKind === this.#delegate.engineKind || visited.has(targetKind)) {
+        lastUnresolvedHint = hint;
         break;
       }
 
@@ -684,7 +754,11 @@ export class RoutedEnginePage implements CairnEnginePage {
       );
       visited.add(targetKind);
       hops += 1;
-      lastHint = hint;
+      lastUnresolvedHint = undefined;
+      lastResolvedHint = {
+        ...hint,
+        shouldEscalate: false,
+      };
       accumulatedElapsedMs += escRes.event.elapsedMs;
 
       const landedUrl = await this.#delegate.url().catch(() => navResult.url);
@@ -709,10 +783,19 @@ export class RoutedEnginePage implements CairnEnginePage {
       };
     }
 
-    if (lastHint) {
+    if (hops > 0 && !lastUnresolvedHint && this.#preference === "auto") {
+      this.#router.recordPredictiveRoute(
+        navResult.url || url,
+        this.#delegate.engineKind,
+        "resolved_escalation",
+      );
+    }
+
+    const finalEscalation = lastUnresolvedHint ?? lastResolvedHint;
+    if (finalEscalation) {
       return {
         ...navResult,
-        escalation: lastHint,
+        escalation: finalEscalation,
       };
     }
 
@@ -727,7 +810,7 @@ export class RoutedEnginePage implements CairnEnginePage {
     let outcome = await this.#delegate.act(cmd);
     const visited = new Set<EngineKind>([this.#delegate.engineKind]);
     let hops = 0;
-    let lastHint: EscalationSentinelResult | undefined;
+    let lastUnresolvedHint: EscalationSentinelResult | undefined;
     let accumulatedElapsedMs = outcome.elapsedMs ?? 0;
 
     while (hops < MAX_ESCALATION_HOPS) {
@@ -748,6 +831,7 @@ export class RoutedEnginePage implements CairnEnginePage {
         hint,
       );
       if (targetKind === this.#delegate.engineKind || visited.has(targetKind)) {
+        lastUnresolvedHint = hint;
         break;
       }
 
@@ -758,8 +842,19 @@ export class RoutedEnginePage implements CairnEnginePage {
       );
       visited.add(targetKind);
       hops += 1;
-      lastHint = hint;
+      lastUnresolvedHint = undefined;
       accumulatedElapsedMs += escRes.event.elapsedMs;
+
+      if (this.#preference === "auto") {
+        const activeUrl = await this.#delegate.url().catch(() => outcome.url);
+        if (activeUrl) {
+          this.#router.recordPredictiveRoute(
+            activeUrl,
+            this.#delegate.engineKind,
+            hint.reason ?? "action_escalation",
+          );
+        }
+      }
 
       if (!outcome.ok && !cmd.target.startsWith("@")) {
         const replayed = await this.#delegate.act(cmd);
@@ -778,12 +873,22 @@ export class RoutedEnginePage implements CairnEnginePage {
         engine: this.#delegate.engineKind,
         url: currentUrl,
         elapsedMs: accumulatedElapsedMs,
-        requiresEscalation: lastHint,
+        requiresEscalation: {
+          ...hint,
+          shouldEscalate: false,
+        },
         ...(outcome.ok
           ? {}
           : {
               detail: `Escalated to ${this.#delegate.engineKind}; re-snapshot before reusing @ref targets`,
             }),
+      };
+    }
+
+    if (lastUnresolvedHint) {
+      return {
+        ...outcome,
+        requiresEscalation: lastUnresolvedHint,
       };
     }
 
@@ -1069,10 +1174,18 @@ export class HybridEngineRouter {
   readonly #engines = new Map<EngineKind, CairnEngine>();
   readonly #routeOptions: EngineRouteOptions;
   readonly #telemetry: RouterTelemetryRecorder;
+  readonly #predictiveRouting: boolean;
+  readonly #predictiveCacheMaxEntries: number;
+  readonly #predictiveCache = new Map<string, PredictiveRouteEntry>();
   #ctxSeq = 0;
 
   constructor(options: HybridEngineRouterOptions = {}) {
     this.defaultPreference = options.defaultPreference ?? "auto";
+    this.#predictiveRouting = options.predictiveRouting ?? true;
+    this.#predictiveCacheMaxEntries = Math.max(
+      1,
+      Math.trunc(options.predictiveCacheMaxEntries ?? 256),
+    );
     this.#routeOptions = {
       ...(options.heavyJsDomains
         ? { heavyJsDomains: options.heavyJsDomains }
@@ -1129,7 +1242,58 @@ export class HybridEngineRouter {
     url: string,
     preference: EnginePreference = this.defaultPreference,
   ): EngineRouteDecision {
-    return decideEngineRoute(url, preference, this.#routeOptions);
+    const decision = decideEngineRoute(url, preference, this.#routeOptions);
+    if (
+      preference === "auto" &&
+      this.#predictiveRouting &&
+      decision.reason === "pre-flight auto default for standard http(s) URL"
+    ) {
+      const key = normalizePredictiveRouteKey(url);
+      const cached = key ? this.#predictiveCache.get(key) : undefined;
+      if (cached && this.hasEngine(cached.engine)) {
+        cached.hits += 1;
+        cached.updatedAt = Date.now();
+        this.#telemetry.recordPredictiveHit();
+        return {
+          selected: cached.engine,
+          reason: `predictive route cache: ${cached.engine} (${cached.reason})`,
+          preFlight: true,
+        };
+      }
+    }
+    return decision;
+  }
+
+  recordPredictiveRoute(
+    url: string,
+    engine: EngineKind,
+    reason = "escalated",
+  ): void {
+    if (!this.#predictiveRouting) return;
+    const key = normalizePredictiveRouteKey(url);
+    if (!key) return;
+    const prevHits = this.#predictiveCache.get(key)?.hits ?? 0;
+    if (this.#predictiveCache.has(key)) {
+      this.#predictiveCache.delete(key);
+    } else if (this.#predictiveCache.size >= this.#predictiveCacheMaxEntries) {
+      const oldestKey = this.#predictiveCache.keys().next().value;
+      if (oldestKey !== undefined) this.#predictiveCache.delete(oldestKey);
+    }
+    this.#predictiveCache.set(key, {
+      engine,
+      reason,
+      hits: prevHits,
+      updatedAt: Date.now(),
+    });
+  }
+
+  getPredictiveRoute(url: string): PredictiveRouteEntry | undefined {
+    const key = normalizePredictiveRouteKey(url);
+    return key ? this.#predictiveCache.get(key) : undefined;
+  }
+
+  clearPredictiveCache(): void {
+    this.#predictiveCache.clear();
   }
 
   resolveEscalationTarget(

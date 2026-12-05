@@ -175,6 +175,15 @@ test("GPU can be disabled explicitly in headless mode", () => {
   assert.ok(!headed.includes("--disable-gpu"));
 });
 
+test("low-memory headless flag adds dev-shm and renderer limits", () => {
+  const lowMem = chromeArguments("/tmp/p", true, {
+    EGO_LINUX_HEADLESS: "1",
+    EGO_CHROME_LOW_MEM: "1",
+  });
+  assert.ok(lowMem.includes("--disable-dev-shm-usage"));
+  assert.ok(lowMem.includes("--renderer-process-limit=2"));
+});
+
 test("stale SingletonLock from a dead pid is removed, a live one is kept", async () => {
   const root = await mkdtemp(join(tmpdir(), "ego-lock-"));
   try {

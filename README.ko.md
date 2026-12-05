@@ -1,159 +1,148 @@
-This translation is from upstream and may be outdated; see README.md for the Linux port.
-
 <div align="center">
 
-<img src="docs/upstream/banner.png" alt="ego lite" width="100%" />
+<img src="docs/assets/cairn-hero-architecture.svg" alt="Cairn v1.3.0 Architecture" width="100%" />
 
-**AI 에이전트의 웹 자동화가 가장 빠르게 돌아가는 브라우저**
+# Cairn
 
-<a href="https://trendshift.io/repositories/42334?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-42334" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/42334" alt="citrolabs%2Fego-lite | Trendshift" width="250" height="55"/></a>
+**`ego-browser` 하네스와 호환되는 Linux 네이티브 멀티-커널 AI 에이전트 브라우저 & Chrome/CDP 호스트.**
 
-<p>
-  <a href="https://cdn.ego.app/setup/macos/arm64/egolite-Y7MbxKIuhzFB.dmg"><img src="https://img.shields.io/badge/Download-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Apple Silicon" /></a>
-  <a href="https://cdn.ego.app/setup/macos/x64/egolite-Y7MbxKIuhzFB.dmg"><img src="https://img.shields.io/badge/Download-Intel-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Intel" /></a>
-  <a href="https://cdn.ego.app/setup/windows/x64/egoliteSetup-Y7MbxKIuhzFB.exe"><img src="https://img.shields.io/badge/Download-Windows-000000?style=for-the-badge&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMGgxMS4zNzd2MTEuMzcySDB6bTEyLjYyMyAwSDI0djExLjM3MkgxMi42MjN6TTAgMTIuNjIzaDExLjM3N1YyNEgwem0xMi42MjMgMEgyNFYyNEgxMi42MjN6Ii8%2BPC9zdmc%2B" alt="Download for Windows" /></a>
-  <a href="https://discord.gg/5eGZVvHbTq"><img src="https://img.shields.io/badge/Discord-Join-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord" /></a>
-  <a href="https://x.com/ego_agent"><img src="https://img.shields.io/badge/Follow-%40ego__agent-000000?style=for-the-badge&logo=x&logoColor=white" alt="Follow @ego_agent on X" /></a>
-  <a href="https://lite.ego.app/document/"><img src="https://img.shields.io/badge/Docs-lite.ego.app-1E90FF?style=for-the-badge&logo=gitbook&logoColor=white" alt="Docs" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-3DA639?style=for-the-badge" alt="License MIT" /></a>
-</p>
+Cairn은 Chrome 없는 HTTP/DOM 커널(`FastHttpDomEngine`)과 프로세스 격리형 Worker-SPA 커널(`WorkerSpaEngine`)을 영속 Chrome/CDP, `RemoteCdp`, `FirefoxBiDi`, 외부 프로세스 `ExternalProc` 런타임과 결합합니다. `TaskSpace` 격리, 증분 `diff` 스냅샷, `HostWriteBarrier` 기반 CoW `fork()` 투기적 실행, 자가 치유 인과 API 플레이북(`CausalPlaybookStoreV2`), 17개 도구 MCP 서버를 제공합니다.
+
+[![Version v1.3.0](https://img.shields.io/badge/version-v1.3.0-64D2FF?style=flat-square&labelColor=0B0F19)](CHANGELOG.md)
+[![Live Bench 25/32 PASS](https://img.shields.io/badge/live_bench-25%2F32_PASS-34D399?style=flat-square&labelColor=0B0F19)](package/cairn/scripts/bench/README.md)
+[![MCP 17 Tools](https://img.shields.io/badge/MCP-17_Tools-38BDF8?style=flat-square&labelColor=0B0F19)](docs/mcp.md)
+[![Linux x86_64 | Node >=22](https://img.shields.io/badge/platform-Linux_x86__64_%7C_Node_%3E%3D22-A78BFA?style=flat-square&labelColor=0B0F19)](docs/release.md)
+[![MIT License](https://img.shields.io/badge/license-MIT-F5B041?style=flat-square&labelColor=0B0F19)](LICENSE)
 
 <p>
-  <a href="README.md">English</a> ·
-  <a href="README.zh-CN.md">简体中文</a> ·
-  <a href="README.ja.md">日本語</a> ·
-  <b>한국어</b> ·
-  <a href="README.pt.md">Português</a> ·
-  <a href="README.es.md">Español</a> ·
-  <a href="README.fr.md">Français</a> ·
-  <a href="README.it.md">Italiano</a> ·
+  <a href="README.md">English</a> |
+  <a href="README.zh-CN.md">简体中文</a> |
+  <a href="README.ja.md">日本語</a> |
+  <b>한국어</b> |
+  <a href="README.pt.md">Português</a> |
+  <a href="README.es.md">Español</a> |
+  <a href="README.fr.md">Français</a> |
+  <a href="README.it.md">Italiano</a> |
   <a href="README.ru.md">Русский</a>
 </p>
 
+[왜 Cairn인가](#왜-네이티브-cdpdom--agent-os가-스크린샷-기반-computer-use를-압도하는가) · [4계층 하이브리드 아키텍처](#4계층-하이브리드-아키텍처-및-v130-하드닝) · [벤치마크](#검증된-벤치마크-v130) · [설치 및 사용법](#linux-설치-및-사용법) · [보안](#보안-제로-텔레메트리-및-호환성)
+
 </div>
 
-ego (lite)는 사용자와 AI 에이전트가 나란히 작업할 수 있는 브라우저입니다. 에이전트가 각자에게 따로 주어지는 작업 공간인 Space에서 여러 브라우저 작업을 수행하는 동안, 사용자는 자신만의 Space에서 자유롭게 웹을 탐색할 수 있으며, 에이전트가 브라우저의 제어권을 빼앗는 일은 없습니다. 게다가 웹 자동화 작업은 더 빠르게 끝나고 토큰도 더 적게 씁니다.
+---
 
-browser-use나 agent-browser 같은 기존 도구는 그 자체가 브라우저가 아니라 다른 브라우저로 이어 주는 다리 역할을 할 뿐입니다. 그래서 구동할 별도 브라우저가 필요하고, 브라우저 데이터는 그대로 넘어오지 않으며, 연결도 불안정하고, 결국 사용자와 에이전트가 브라우저의 제어권을 두고 다투게 됩니다. ego lite는 처음부터 사용자와 에이전트가 함께 쓰도록 설계된 브라우저입니다. 별도 설정 없이도 에이전트는 `ego-browser`를 통해 언제든 실제 로그인 상태와 탭에 접근할 수 있습니다.
-
-## Demo
-
-https://github.com/user-attachments/assets/ffe7954b-58ee-411e-b35d-ec30c58a08bc
-
-## 빠른 시작
-
-ego lite는 현재 macOS와 Windows를 지원하며, Linux는 [로드맵](https://lite.ego.app/roadmap)에 있습니다.
-
-### 1. 설치
-
-자신의 작업 흐름에 맞는 방법을 고르세요.
-
-**1.1 앱 다운로드**
-
-<a href="https://cdn.ego.app/setup/macos/arm64/egolite-Y7MbxKIuhzFB.dmg"><img src="https://img.shields.io/badge/⬇%20Apple%20Silicon-.dmg-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Download ego lite for Apple Silicon" /></a>
-<a href="https://cdn.ego.app/setup/macos/x64/egolite-Y7MbxKIuhzFB.dmg"><img src="https://img.shields.io/badge/⬇%20Intel-.dmg-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Download ego lite for Intel" /></a>
-<a href="https://cdn.ego.app/setup/windows/x64/egoliteSetup-Y7MbxKIuhzFB.exe"><img src="https://img.shields.io/badge/⬇%20Windows-.exe-000000?style=for-the-badge&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMGgxMS4zNzd2MTEuMzcySDB6bTEyLjYyMyAwSDI0djExLjM3MkgxMi42MjN6TTAgMTIuNjIzaDExLjM3N1YyNEgwem0xMi42MjMgMEgyNFYyNEgxMi42MjN6Ii8%2BPC9zdmc%2B" alt="Download ego lite for Windows" /></a>
-
-클릭해 다운로드한 뒤 열어서 설치하세요. 어느 경로로 설치하든 ego lite는 컴퓨터에 있는 모든 에이전트의 Skill 디렉터리에 `ego-browser` Skill을 추가합니다.
-
-**1.2 npx로 Skill 추가**
-
-`ego-browser` Skill만 설치합니다:
-
-```bash
-npx skills add citrolabs/ego-lite
-```
-
-에이전트가 브라우저 작업을 처음 실행하면, 그때 ego lite 앱 설치 과정을 단계별로 안내해 줍니다.
-
-**1.3 에이전트가 알아서 설정하게 하기**
-
-에이전트에 다음을 붙여넣으세요:
-
-```
-ego lite를 설정해 주세요: https://github.com/citrolabs/ego-lite
-
-`skills/ego-browser/references/install.md`를 읽고 안내에 따라 ego lite를 설치해 주세요.
-```
-
-처음 실행하면 ego lite는 딱 하나만 묻습니다. Chrome 데이터를 마이그레이션할지 여부입니다. 여기서 '예'를 선택하면 에이전트가 기존 로그인 정보, 쿠키, 확장 프로그램, 북마크를 그대로 물려받습니다.
-
-### 2. 첫 작업으로 연습해 보기
-
-에이전트 CLI에서 `/ego-browser`를 입력하고 한 칸 띄운 뒤, 원하는 작업을 자연스러운 말로 설명하세요:
-
-```
-ego-browser로 x.com에서 @ego_agent를 팔로우해 주세요
-```
-
-에이전트는 `ego-browser` Skill을 불러와 자신의 Space에서 페이지를 열고, 페이지 구조를 요약한 Snapshot을 읽고, 클릭·입력 같은 조작을 한 뒤 결과를 보고합니다. 이 모든 과정에서 사용자가 보던 탭은 전혀 영향을 받지 않습니다.
-
-브라우징 데이터, 쿠키 등 모든 브라우저 데이터는 기기에 그대로 남습니다. ego lite는 데이터 수집 범위를 의도적으로 좁게 잡았습니다. 사용자가 ego lite를 기본 브라우저로 설정했는지 여부 등 단순한 제품 사용 지표만 수집합니다.
-
-## ego lite의 주요 기능
-
-| 기능 | 하는 일 |
-|---|---|
-| **CLI가 아닌 코드 기반으로, 복잡한 작업을 더 적은 토큰으로 더 빠르게 실행** | ego lite가 에이전트에 노출하는 기능은 에이전트가 직접 호출하는 JavaScript 함수 형태로 감싸여 제공됩니다. 에이전트는 가장 잘하는 일, 즉 코드 작성에 집중할 수 있습니다. 여러 단계의 작업을 하나의 결과로 묶어내고, “명령 두 개 호출하고 결과를 확인한 뒤, 다시 명령 두 개를 호출하는” 루프에 갇히지 않습니다. 기존 CLI 방식과 비교하면 복잡한 워크플로의 실행 속도가 훨씬 빨라지고 작업 성공률은 더 높습니다. 작업당 도구 호출 수는 훨씬 적고, 최종적으로 작업에 드는 비용도 크게 줄어듭니다. |
-| **에이전트마다 전용 Space** | ego lite는 각 에이전트에 완전히 격리된 전용 Space를 제공합니다. 포그라운드에서 평소처럼 웹을 쓰고 에이전트는 백그라운드에서 작업하며, 서로 방해하지 않습니다. 어느 Space에서 에이전트가 실행 중인지 언제든 확인할 수 있고, 원할 때 직접 넘겨받거나 중단할 수 있습니다. |
-| **같은 브라우저 안의 병렬 작업 공간, Space에서 멀티태스킹하는 에이전트** | Space마다 각자의 AI 에이전트 또는 각자의 작업이 배정되어 모두 동시에 실행됩니다. Claude Code가 10개의 병렬 Space에서 잠재 고객(리드) 정보 10건을 채워 넣고, Codex가 다른 Space 5개에서 경쟁사 사이트 5곳을 스크래핑합니다. 서로 충돌하지도, 여러분의 탭을 가로채지도 않습니다. 마우스는 놓아둔 자리에 그대로 있습니다. |
-| **시장에서 가장 강력한 페이지 Snapshot** | 브라우저 엔진 수준의 커스터마이징 덕분에 ego lite는 최고 품질의 페이지 Snapshot을 생성합니다. 이는 텍스트 모델이 웹페이지를 “보고” 동작할 때 근거로 삼는 페이지 구조 정보입니다. 깊게 중첩된 iframe처럼 다른 방식이 늘 실패하는 까다로운 상황도 안정적으로 처리합니다. |
-| **어떤 에이전트로도 `ego-browser`를 통해 ego lite 구동** | `ego-browser`는 어떤 에이전트 CLI(Claude Code, Codex, Cursor 또는 직접 만든 에이전트)와 ego lite 사이를 잇는 연결 계층입니다. 브라우저의 기능을 snapshot, fill, click, wait, navigate, capture 같은 페이지 안 JavaScript 도구 모음으로 제공합니다. 에이전트가 이 도구들을 호출하는 JavaScript 코드를 작성하면 `ego-browser`가 페이지에서 한 번에 실행합니다. |
-| **쓸수록 에이전트가 빨라지는 경험 축적** *(준비 중)* | 에이전트가 브라우저 작업에 쓰는 시간은 대부분 시행착오에 들어갑니다. ego lite의 공식 Skill은 성공한 모든 동작을 재사용 가능한 도구와 워크플로로 정제해 둡니다. 그래서 이후 비슷한 작업은 최대 5배까지 빠르게 끝납니다. |
-
-## ego lite와 기존 제품 비교
-
-대부분의 도구는 브라우저를 자동화할 수 있습니다. 진짜 중요한 건 세 가지입니다. 에이전트가 어떤 브라우저를 쓰는지, 그와 동시에 사용자도 계속 작업할 수 있는지, 그리고 그 도구가 이미 쓰고 있는 에이전트를 위한 것인지 자체 내장 에이전트를 위한 것인지.
-
-| 기능 | ego lite | 브라우저 확장 프로그램<br><sub>Claude/Codex in Chrome</sub> | 내장 브라우저<br><sub>Claude/ChatGPT 내장 브라우저</sub> | 클라우드 브라우저<br><sub>Browserbase/Browser Use</sub> | 브라우저 CLI<br><sub>playwright-cli/Browser Harness</sub> | AI 브라우저<br><sub>Comet/Dia</sub> |
-|---|:---:|:---:|:---:|:---:|:---:|:---:|
-| 모든 AI 에이전트와 호환 | ✓ | — | — | ✓ | ✓ | — |
-| 브라우저 로그인 상태 그대로 사용 | ✓ | ✓ | — | — | — | ✓ |
-| CAPTCHA 발생 감소 | ✓ | ✓ | — | — | — | ✓ |
-| 컴퓨터 전체에서 작업 | ✓ | — | ✓ | — | ✓ | — |
-| 브라우저를 가로채지 않음 | ✓ | — | ✓ | ✓ | — | — |
-| 병렬 멀티태스킹 | ✓ | — | — | ✓ | — | — |
-| 대규모 스크래핑 실행 | ✓ | — | — | ✓ | ✓ | — |
-| 일상 브라우저로 사용 가능 | ✓ | ✓ | — | — | — | ✓ |
-| 무료 | ✓ | — | — | — | ✓ | — |
-| 데이터는 로컬에만 저장 | ✓ | ✓ | ✓ | — | ✓ | — |
-| 재사용 가능한 스킬 (출시 예정) | ✓ | — | — | — | — | — |
-
-## 벤치마크
-
-더 빠른 실행, 더 높은 성공률, 더 적은 토큰. ego-browser와 AI 에이전트용 브라우저 도구 네 가지를 Real-World Bench에서 비교했습니다. 실제로 운영 중인 웹사이트에서 수행하는 복잡한 브라우저 자동화 작업 31개입니다. ego-browser는 속도, 성공률, 비용 면에서 모두 앞섰고, 에이전트가 복잡한 웹 작업을 다른 도구보다 47~63% 더 빠르게 마치게 해 줍니다.
+## 왜 네이티브 CDP/DOM + Agent-OS가 스크린샷 기반 "Computer Use"를 압도하는가
 
 <div align="center">
 
-<img src="docs/upstream/real-world-bench.jpg" alt="Real-World Bench, 31 tasks: ego-browser vs Browser Harness, playwright-cli, chrome-devtools-cli and agent-browser on turns, rubric average, perfect rate, trajectory efficiency, average duration and average cost" width="100%" />
+<img src="docs/assets/cairn-vs-computer-use.svg" alt="Cairn vs Computer Use & Playwright" width="100%" />
 
 </div>
 
-모든 도구는 같은 31개 작업을 같은 에이전트(pi)와 같은 모델(gpt-5.6-sol, thinking effort max)로 실행했고, 같은 심사 모델이 작업별 채점 기준(루브릭)에 따라 채점했습니다. 모든 요구 사항을 충족한 작업만 완전 성공으로 인정합니다.
+스크린샷 기반 "Computer Use" 에이전트는 매 턴 픽셀 렌더링, 이미지 전송, 좌표 추론에 **`2,000–8,000 ms`**를 소모합니다. Cairn은 구조화된 **Accessibility / DOM / Network** 트리 위에서 직접 동작하며 반복 작업을 결정론적 HTTP 플레이북으로 증류합니다:
 
-## 문서
+- **자릿수가 다른 실행 속도**: Tier-0 파싱 **`1.17–3.62 ms`**(`276–852 pages/s`), SPA `Quiescence` 안정화 **`82.07 ms`**(`p50`), 플레이북 재생 **`1.34 ms`**(`p50`, 웜 캐시 **`88.54x`** 가속, 100회 분할 상환 **`32.58x`** 가속).
+- **압도적인 토큰 및 턴 절감**: 100회 실행 기준 토큰 **`87.96%`** 절감(`59,196` 토큰 절약, 회당 `673 -> 68.96` 토큰). 6개 시나리오 Agent-OS 벤치마크(`bench:agent`)에서 턴 수 **`3.67x`**(`33 -> 9`), `tokens_v1` **`10.04x`**(`110,045 -> 10,965`)를 줄여 종합 효율 지수 **`36.85x`**를 기록했습니다.
+- **CoW `fork()` + `HostWriteBarrier`**: 격리된 VM 분기를 **`1.26 ms` `p50`**(`3.098 ms` `p95`)에 복제하고 `HostWriteBarrier`가 비멱등 요청(`POST`/`PUT`/`PATCH`/`DELETE`)을 가로챕니다. `fork_discard` 시 원본 서버 오발송 **`0`건**을 보장하며 `fork_commit` 시 `HttpOnly` 쿠키를 유지해 재생합니다.
+- **자가 치유 인과 플레이북(`CausalPlaybookStoreV2`)**: 실행 중 `401`/`403`/`410` 또는 `schema_drift`를 자동 감지해 재녹화/복구하며(`401` 51회차 `125.2 ms` 자동 치유, `schema_drift` 3건 위반 `132.3 ms` 치유), `0o700`/`0o600` 제로 평문 저장을 강제합니다.
 
-튜토리얼, 전체 도구 레퍼런스, 연동 가이드는 [lite.ego.app/document/](https://lite.ego.app/document/)에서 확인할 수 있습니다.
+---
 
-## 커뮤니티
+## 4계층 하이브리드 아키텍처 및 `v1.3.0` 하드닝
 
-- [Discord](https://discord.gg/5eGZVvHbTq): 질문, 설치 도움, Skill 공유
-- [GitHub Discussions](https://github.com/citrolabs/ego-lite/discussions): 아이디어와 깊이 있는 논의
-- [X/Twitter](https://x.com/ego_agent): 업데이트와 릴리스
+`HybridEngineRouter`는 각 탐색에 가장 가벼운 커널을 배정하고, 필요 시 `PortableSessionBundle`(`HttpOnly` 쿠키, `localStorage`/`sessionStorage`, DOM 초안, `TaintBit` 매니페스트)을 통해 상태를 유지한 채 상위 엔진으로 에스컬레이션합니다:
 
-## Star History
+| 계층 / 엔진 | ID | 런타임 메커니즘 및 `v1.3.0` 강화 | 선택 기준 |
+| :--- | :--- | :--- | :--- |
+| **Tier-0** (`FastHttpDomEngine`) | `fast-http` | Chrome 없는 HTTP/DOM 파서(`1.17–3.62 ms`). 범용 **HTTP-200 봇 / 쿠키 / Anubis-PoW 인터스티셜 탐지**(`interstitial:bot_check`, `interstitial:js_pow_or_cookie_gate`)로 `codeberg-explore`와 `kernel-git`을 우회 없이 `waf_or_challenge`로 정확히 분류. | 정적 페이지, SSR, JSON-LD, 기술 문서. |
+| **Tier-1** (`WorkerSpaEngine`) | `worker-spa` | `child_process.fork` + `node:vm` + `Layout2D` AABB(`p50=4.00 ms`) + `Quiescence`(`p50=82.07 ms`) + CoW `fork()` & `HostWriteBarrier`. **안정화 후 빈 DOM 탐지**로 Tier-2 자동 승격(`empty_dom` 오탐 **`0`**). | 하이드레이션 SPA, 폼, 가상 스크롤 목록, 투기적 분기 탐색. |
+| **Tier-2 네이티브** (`ChromeCdpEngine` / `RemoteCdpEngine` / `FirefoxBiDiEngine`) | `chrome-cdp`, `remote-cdp`, `firefox-bidi` | `--remote-debugging-pipe` 기반 영속 Linux Chrome(TCP 포트 미사용), 무의존성 RFC 6455 WebSocket(`remote-cdp`), `storageKey`(`userContext` + `sourceOrigin`) 격리를 갖춘 `FirefoxBiDiEngine`(Firefox `136+`). | WebGL, 리치 에디터, OOPIF, 스크린샷, 인증 흐름, 빈 DOM 에스컬레이션(예: `crates-serde`). |
+| **Tier-2 IPC** (`ExternalProcEngine`) | `external-proc` | `stdio` 또는 Unix 소켓 기반 외부 프로세스 `cairn-ext-v1` NDJSON 프로토콜(환경 변수 정제 및 watchdog 포함). | 외부 엔진 격리 및 라이선스 방화벽. |
 
-<a href="https://github.com/citrolabs/ego-lite/stargazers">
-<!-- star-history:start -->
-<!-- Generated daily by .github/workflows/star-history.yml and published to the
-     'star-history' branch, because main's ruleset will not take a bot commit. -->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/citrolabs/ego-lite/star-history/star-history-dark.svg">
-  <img alt="Star history" src="https://raw.githubusercontent.com/citrolabs/ego-lite/star-history/star-history-light.svg">
-</picture>
-<!-- star-history:end -->
-</a>
+### `v1.3.0` 핵심 개선 사항
 
-## 라이선스
+- **영속 Diff 베이스라인(`DiffBaselineStore`)**: 증분 스냅샷 기준선을 `diff-baselines.json`(원자적 `0o600`, LRU `64`개, TTL `24h`, `2 MiB` 상한)에 저장해 호스트 재시작 후에도 유지합니다.
+- **`frameId` 스코프 기반 iframe / OOPIF 격리**: diff 키와 stale-ref 치유 지문을 `frameId:backendNodeId`로 격리해 동일 프로세스 iframe과 OOPIF 간 노드 ID 충돌을 제거했습니다.
+- **자동 `.deb` 릴리스 CI 및 19항목 `cairn doctor`**: `tomato991/cairn-browser` GitHub Releases에서 `.deb` 패키지 및 `SHA256SUMS`를 자동 빌드하고, `cairn doctor`를 **19개 검사**로 확장했습니다.
 
-이 저장소의 내용은 [MIT License](LICENSE)에 따라 공개됩니다. ego lite 브라우저는 이 저장소와 별개로, 무료로 내려받을 수 있습니다.
+---
+
+## 검증된 벤치마크 (`v1.3.0`)
+
+<div align="center">
+
+<img src="docs/assets/cairn-benchmarks-infographic.svg" alt="Cairn v1.3.0 Verified Benchmarks" width="100%" />
+
+</div>
+
+| 스위트 / 역량 | 실측 결과 (`v1.3.0`) | 범위 및 세부 수치 |
+| :--- | :--- | :--- |
+| **100회 자가 치유 플레이북 곡선** | **분할 상환 `32.58x` 가속**(`429.1 ms` vs `13,980.0 ms`), **웜 `88.54x`**(`1.34 ms` `p50`, `98/100` 적중), **토큰 `87.96%` 절감** | `R1` 콜드 `149.1 ms` -> `R2-50` `1.49 ms` `p50` -> `R51` `401` 자가 치유 `125.2 ms` -> `R52-100` `1.26 ms` `p50`; `schema_drift` 치유 `132.3 ms`. |
+| **Live Public-Web Bench (실제 웹 32개 사이트)** | **온라인 `25/32` PASS**(`78.1%`, `liveNetworkVerified: true`), **`empty_dom` `0`건**, 타임아웃 `0` | Tier-0 `fast-http` `24`개, Tier-2 `remote-cdp` `1`개(`crates-serde`), 우회 없는 `waf_or_challenge` `7`개; 평균 `811.67 ms`(`p50=656.22 ms`), 추정 메모리 `4,320 MB` 절약. |
+| **Agent-OS 6개 시나리오 (`bench:agent`)** | **턴 수 `3.67x` 감소**(`33 -> 9`), **`tokens_v1` `10.04x` 감소**(`110,045 -> 10,965`), **종합 효율 지수 `36.85x`** | 추출/폼 정확도 `100.0%`, 적대적 프롬프트 주입 등 `3/3` 안전 게이트 탐지. |
+| **스냅샷 토큰 절감** | `interactive` 모드 기준 `list` **`-84.3%`**, `table` **`-95.4%`**, `long` **`-98.3%`** | 상호작용 대상을 보존하면서 불필요한 텍스트를 제거. |
+| **CoW `fork()` 및 컨텍스트 밀도** | `fork()` **`p50=1.26 ms / p95=3.098 ms`**; **`300`개 격리 컨텍스트** **`73.15 KB/ctx`** | 기본 `56.2 MB` 대비 `+21.43 MB` RSS 증가; 코퍼스 `100/100`, Red-Team 오염 차단 `20/20`. |
+
+전체 방법론 및 실행 스크립트는 [package/cairn/scripts/bench/README.md](package/cairn/scripts/bench/README.md)를 참고하세요.
+
+---
+
+## Linux 설치 및 사용법
+
+### 요구 사양
+
+- **OS**: Linux `x86_64` (Chrome 샌드박스는 항상 활성 상태를 유지합니다).
+- **Node.js**: **`>= 22`** (소스 빌드/테스트 시 필요; `.deb` 패키지에는 Node 22 런타임이 내장됨).
+- **브라우저**: Chrome 또는 Chromium **`140–170`** (`CAIRN_CHROME_BIN` 지정 가능), 선택적 Firefox `136+` (`FirefoxBiDiEngine`).
+
+### 1. `.deb` 릴리스(`tomato991/cairn-browser`) 또는 소스 체크아웃 설치
+
+`tomato991/cairn-browser` Releases에서 `cairn_1.3.0_amd64.deb`(선택 사항: `cairn-ego-compat_1.3.0_amd64.deb`)를 내려받아 `SHA256SUMS` 확인 후 설치합니다:
+
+```bash
+sudo dpkg -i cairn_1.3.0_amd64.deb
+sudo dpkg -i cairn-ego-compat_1.3.0_amd64.deb   # 선택적 ego-browser 별칭 심(shim)
+cairn doctor
+```
+
+저장소 체크아웃에서 직접 설치/빌드하는 경우:
+
+```bash
+sh skills/ego-browser/scripts/install-linux.sh
+CAIRN_DEB_VERSION=1.3.0 sh skills/ego-browser/scripts/build-deb.sh
+cairn doctor
+```
+
+`cairn doctor`는 **19개 항목**(Node, Chrome 버전 범위, 헤드리스 프로브, 디스플레이, 프록시, 상태 디렉터리 권한, 프로필 격리, MCP 가용성, `DiffBaselineStore`, 인터스티셜 탐지)을 점검합니다.
+
+### 2. JS 스크립트 실행(`cairn nodejs`) 및 MCP 연결(`cairn mcp`)
+
+```bash
+cairn nodejs <<'EOF'
+const task = await taskSpace('demo')
+const page = task.page('p1')
+await page.goto('https://example.com')
+console.log(await page.snapshot({ mode: 'interactive' }))
+await page.click('a')
+EOF
+```
+
+관리형 Chrome 창을 열거나(`cairn open https://example.com`) Claude Code, Cursor, Codex를 `stdio` 기반 **17개 도구**(**8개 읽기 전용**; `CAIRN_MCP_READONLY=1`, `CAIRN_MCP_TOOLS=snapshot,network`, `CAIRN_MCP_DISABLE=1`로 제한 가능) MCP 서버에 연결합니다:
+
+```json
+{ "mcpServers": { "cairn": { "command": "cairn", "args": ["mcp"] } } }
+```
+
+전체 MCP 스키마는 [docs/mcp.md](docs/mcp.md), 6종 스튜디오 테마(`cairn theme <id>`)는 [README.md](README.md)에서 확인할 수 있습니다.
+
+---
+
+## 보안, 제로 텔레메트리 및 호환성
+
+- **제로 텔레메트리 및 합성 프로필 격리**: Cairn은 **어떠한 사용 통계나 텔레메트리도 수집하지 않으며**, 첫 실행 시 **개인 Chrome 로그인 정보나 쿠키를 절대 가져오지 않습니다**. 모든 프로필은 격리된 합성 디렉터리(`0o700`/`0o600`)에서 동작합니다.
+- **호스트 측 강제 보안 정책(프롬프트 외부 제어)**: 다운로드/업로드/대화상자/권한 기본 거부, 호스트 전용 `{{cred:...}}` 자격 증명 주입, AES-GCM 암호화 번들(`0600`), JSONL 감사 로그(`0600`), SSRF 차단 및 숨김 텍스트 프롬프트 주입을 막는 `TaintBit`을 제공합니다.
+- **엄격한 경계**: JS 지문 스푸핑 금지, CAPTCHA/안티봇 우회 금지(`handoff`만 지원), Chrome 샌드박스 비활성화 금지.
+- **호환성 및 출처**: `CAIRN_*`이 기본 환경 변수 접두사이며(`EGO_*` 호환 매핑 유지), `globalThis.ego`, 16개 헬퍼, `role "name" [ref=N]` 스냅샷 계약을 유지합니다. Cairn은 `ego-lite`(MIT, © CitroLabs)에서 파생된 독립 Linux 프로젝트로, CitroLabs와 제휴 또는 후원 관계가 없습니다.
+
+[Changelog](CHANGELOG.md) · [MCP 문서](docs/mcp.md) · [릴리스 가이드](docs/release.md) · [벤치마크](package/cairn/scripts/bench/README.md) · [보안](SECURITY.md) · [기여 가이드](CONTRIBUTING.md) · [지원](SUPPORT.md) · [고지 사항](NOTICE) · [MIT 라이선스](LICENSE)

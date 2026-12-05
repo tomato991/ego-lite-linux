@@ -2003,3 +2003,176 @@ test("resolveEscalationTarget respects preferredTarget and RoutedEnginePage bloc
 
   await ctx.close();
 });
+
+test("HybridEngineRouter clears resolved escalation hints and uses predictive cache for repeat visits", async () => {
+  const fastHttp = createMockFastHttpEngine({
+    onNavigateEscalation: () => ({
+      shouldEscalate: true,
+      reason: "js_hydration_required",
+      confidence: 0.92,
+      detail: "Empty SPA shell",
+      signals: ["spa:empty_mount"],
+      recommendedTarget: "worker-spa",
+    }),
+  });
+  const workerSpa = createMockPluggableEngine("worker-spa");
+  const chrome = createMockPluggableEngine("chrome-cdp");
+
+  const router = createHybridEngineRouter({
+    fastHttp,
+    workerSpa,
+    chromeCdp: chrome,
+  });
+
+  // 1. First visit escalates fast-http -> worker-spa cleanly without leaking stale shouldEscalate: true
+  const ctx1 = await router.createContext("pred-1");
+  const page1 = await ctx1.newPage();
+  const nav1 = await page1.navigate("https://app.example.test/catalog?run=1");
+  assert.equal(page1.engineKind, "worker-spa");
+  assert.equal(nav1.engine, "worker-spa");
+  assert.equal(nav1.escalation?.shouldEscalate, false);
+  assert.equal(nav1.escalation?.reason, "js_hydration_required");
+  assert.equal(
+    router.getPredictiveRoute("https://app.example.test/catalog")?.engine,
+    "worker-spa",
+  );
+
+  // 2. Second visit with different query skips Tier-0 via predictive cache directly to worker-spa
+  const page2 = await ctx1.newPage("https://app.example.test/catalog?run=2");
+  assert.equal(page2.engineKind, "worker-spa");
+  assert.equal(page2.escalationHistory.length, 0);
+  const telemetry = router.getTelemetry();
+  assert.equal(telemetry.escalatedCount, 1);
+  assert.ok(telemetry.predictiveHitCount >= 1);
+
+  // 3. Explicit preference overrides predictive cache cleanly in pre-flight decideRoute
+  assert.equal(
+    router.decideRoute("https://app.example.test/catalog?run=3", "fast-http")
+      .selected,
+    "fast-http",
+  );
+
+  // 4. Cyclic escalation stops cleanly within MAX_ESCALATION_HOPS and preserves unresolved shouldEscalate: true
+  const fastToChrome = createMockFastHttpEngine({
+    onNavigateEscalation: () => ({
+      shouldEscalate: true,
+      reason: "bot_interstitial",
+      confidence: 0.9,
+      detail: "Needs chrome-cdp",
+      signals: ["turnstile"],
+      recommendedTarget: "chrome-cdp",
+    }),
+  });
+  const chromeCyclic = createMockPluggableEngine("chrome-cdp", {
+    onInspectEscalation: () => ({
+      shouldEscalate: true,
+      reason: "policy_override",
+      confidence: 0.9,
+      detail: "Cycle back to fast-http",
+      signals: ["cycle"],
+      recommendedTarget: "fast-http",
+    }),
+  });
+  const unresolvedRouter = createHybridEngineRouter({
+    fastHttp: fastToChrome,
+    chromeCdp: chromeCyclic,
+  });
+  const uCtx = await unresolvedRouter.createContext("pred-unresolved");
+  const uPage = await uCtx.newPage();
+  const uNav = await uPage.navigate("https://app.example.test/needs-tier2");
+  assert.equal(uNav.engine, "chrome-cdp");
+  assert.equal(uNav.escalation?.shouldEscalate, true);
+  assert.equal(uNav.escalation?.reason, "policy_override");
+
+  await uCtx.close();
+  await ctx1.close();
+});
+
+test("HybridEngineRouter demotes worker-spa to fast-http across routes while preserving cookies and storage", async () => {
+  const importedBundles = [];
+  const baseFastHttp = createMockFastHttpEngine({
+    cookies: [
+      {
+        name: "sid",
+        value: "s-42",
+        domain: "shop.example.test",
+        path: "/",
+      },
+    ],
+    storage: {
+      version: 1,
+      origins: [
+        {
+          origin: "https://shop.example.test",
+          localStorage: [{ name: "cart", value: "item-9" }],
+          sessionStorage: [{ name: "step", value: "2" }],
+        },
+      ],
+    },
+    onNavigateEscalation: (nextUrl) =>
+      nextUrl.includes("/spa-app")
+        ? {
+            shouldEscalate: true,
+            reason: "csr_shell",
+            confidence: 0.9,
+            detail: "SPA route needs worker-spa",
+            signals: ["csr"],
+            recommendedTarget: "worker-spa",
+          }
+        : undefined,
+  });
+  const fastHttp = {
+    ...baseFastHttp,
+    async createContext(name, ctxOpts) {
+      const c = await baseFastHttp.createContext(name, ctxOpts);
+      const origImport = c.importBundle.bind(c);
+      return {
+        ...c,
+        async importBundle(bundle) {
+          importedBundles.push(structuredClone(bundle));
+          return origImport(bundle);
+        },
+      };
+    },
+  };
+  const workerSpa = createMockPluggableEngine("worker-spa");
+  const router = createHybridEngineRouter({ fastHttp, workerSpa });
+  const ctx = await router.createContext("cross-route-demote");
+  const page = await ctx.newPage();
+
+  // First navigation escalates fast-http -> worker-spa on /spa-app
+  const spaNav = await page.navigate("https://shop.example.test/spa-app");
+  assert.equal(spaNav.engine, "worker-spa");
+  assert.equal(page.engineKind, "worker-spa");
+
+  // Same-route query navigation keeps existing worker-spa page
+  const sameRouteNav = await page.navigate(
+    "https://shop.example.test/spa-app?tab=2",
+  );
+  assert.equal(sameRouteNav.engine, "worker-spa");
+  assert.equal(page.engineKind, "worker-spa");
+
+  // Cross-route navigation to a static path demotes back to fast-http with state intact
+  const crossRouteNav = await page.navigate(
+    "https://shop.example.test/static-faq",
+  );
+  assert.equal(crossRouteNav.engine, "fast-http");
+  assert.equal(page.engineKind, "fast-http");
+  assert.equal(importedBundles.length, 1);
+  assert.equal(importedBundles[0].cookies?.[0]?.name, "sid");
+  assert.equal(importedBundles[0].cookies?.[0]?.value, "s-42");
+  assert.equal(
+    importedBundles[0].storage?.origins?.[0]?.localStorage?.[0]?.value,
+    "item-9",
+  );
+  assert.ok(
+    page.escalationHistory.some(
+      (entry) =>
+        entry.fromEngine === "worker-spa" &&
+        entry.toEngine === "fast-http" &&
+        entry.reason === "policy_override",
+    ),
+  );
+
+  await ctx.close();
+});

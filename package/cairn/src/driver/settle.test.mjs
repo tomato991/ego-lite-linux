@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import vm from "node:vm";
 import {
   armSettle,
   decideSettle,
@@ -403,4 +404,61 @@ test("one React-style batch burst is not treated as DOM noise", async () => {
   );
   assert.notEqual(result.domNoise, true);
   assert.ok(clock < 3000);
+});
+
+test("hydrating shells wait past 100ms no-activity until delayed mount mutates DOM or grace expires", () => {
+  const hydratingObs = { ...base, hydrating: true };
+  assert.equal(decideSettle({ ...hydratingObs, now: 120 }, settings), null);
+  assert.equal(decideSettle({ ...hydratingObs, now: 300 }, settings), null);
+  assert.deepEqual(decideSettle({ ...hydratingObs, now: 450 }, settings), {
+    settled: true,
+    reason: "no-activity",
+  });
+  assert.deepEqual(
+    decideSettle(
+      { ...hydratingObs, now: 500, domMutations: 2, domQuietMs: 220 },
+      settings,
+    ),
+    { settled: true, reason: "quiet" },
+  );
+});
+
+test("armSettle recognizes interactive controls inside open shadow roots", async () => {
+  const shadowHost = {
+    shadowRoot: {
+      querySelector: (sel) => (sel.includes("button") ? {} : null),
+      querySelectorAll: () => [],
+    },
+  };
+  const fakeDoc = {
+    documentElement: {
+      querySelector: () => null,
+      querySelectorAll: () => [shadowHost],
+    },
+    body: { innerText: "Shadow shell" },
+    scripts: [{}],
+    querySelector: () => null,
+  };
+  let capturedExpr = "";
+  const services = {
+    cdp: async (_method, params) => {
+      capturedExpr = params.expression;
+      const sandbox = {
+        window: {},
+        document: fakeDoc,
+        performance: { now: () => 123 },
+        MutationObserver: class {
+          observe() {}
+        },
+      };
+      return { result: { value: vm.runInNewContext(capturedExpr, sandbox) } };
+    },
+    pageNetworkSessions: async () => [],
+    pendingDialog: () => false,
+  };
+  const hydrated = await armSettle(services, "sess-shadow");
+  assert.equal(hydrated.hydrating, false);
+  shadowHost.shadowRoot.querySelector = () => null;
+  const emptyShell = await armSettle(services, "sess-empty");
+  assert.equal(emptyShell.hydrating, true);
 });

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" role="img" aria-labelledby="themes-sec-title themes-sec-desc">
-  <title id="themes-sec-title">Cairn Studio Themes, Cinema Command Deck, and 3-Layer Defense-in-Depth</title>
-  <desc id="themes-sec-desc">Two-panel diagram displaying the 6 Cairn Studio Themes plus system auto and home.html Cinema Command Deck on the left, and the 3-layer defense-in-depth security model on the right.</desc>
+  <title id="themes-sec-title">Cairn v1.4.0 Studio Themes, Cinema Command Deck, and 3-Layer Defense-in-Depth</title>
+  <desc id="themes-sec-desc">Two-panel diagram of Cairn v1.4.0 displaying the 6 Cairn Studio Themes plus system auto, home.html Cinema Command Deck with Control Menu (⋮), views 1-5, and .desktop + X11 _NET_WM_ICON badge on the left, and the 3-layer defense-in-depth security model (frameId:backendNodeId OOPIF, HTTP-200 PoW Guard, HostWriteBarrier HTTP mutation interception, Linux PSS Quota 60s/120% reclaim, and diff-baselines.json 0o700/0o600) on the right.</desc>
   <defs>
     <radialGradient id="obs-bg" cx="0.28" cy="0.20" r="0.92">
       <stop offset="0%" stop-color="#161D2D" />
@@ -49,8 +49,8 @@
         <polygon points="256,104 310,162 304,184 256,177" fill="#94A3B8" />
         <polygon points="256,59 261,70 272,75 261,80 256,91 251,80 240,75 251,70" fill="#E0F7FF" />
       </g>
-      <text x="50" y="21" fill="#F4F6FA" font-size="18" font-weight="700">Cinema Command Deck, 6 Studio Themes &amp; Defense-in-Depth</text>
-      <text x="50" y="39" fill="#9AA9BE" font-size="12">Zero-distraction operator studio paired with 3-layer default-deny agent security boundaries</text>
+      <text x="50" y="21" fill="#F4F6FA" font-size="17.5" font-weight="700">Cairn v1.4.0 · Cinema Command Deck, 6 Themes &amp; Security</text>
+      <text x="50" y="39" fill="#9AA9BE" font-size="11.5">Zero-distraction operator studio paired with 3-layer default-deny agent security boundaries</text>
 
       <rect x="876" y="6" width="268" height="28" rx="14" fill="#0B221D" stroke="#34D399" stroke-opacity="0.52" />
       <circle cx="892" cy="20" r="3.5" fill="#34D399" />
@@ -167,23 +167,29 @@
       <!-- Bottom Cinema Command Deck Bar -->
       <g transform="translate(20, 316)">
         <rect x="0" y="0" width="518" height="88" rx="11" fill="#0B1322" stroke="#64D2FF" stroke-opacity="0.38" />
-        <text x="16" y="24" fill="#F4F6FA" font-size="13.5" font-weight="700">home.html Cinema Command Deck + system Sync</text>
-        <text x="16" y="43" fill="#9AA9BE" font-size="11">Matches OS dark/light via system mode; live telemetry Neon HUD overlay</text>
+        <text x="14" y="23" fill="#F4F6FA" font-size="12.5" font-weight="700">home.html Command Deck + system Sync</text>
+        <rect x="324" y="8" width="182" height="20" rx="5" fill="#07271F" stroke="#34D399" stroke-opacity="0.55" />
+        <text x="415" y="21.5" text-anchor="middle" fill="#6EE7B7" font-size="9.2" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">.desktop + X11 _NET_WM_ICON</text>
+        <text x="14" y="42" fill="#9AA9BE" font-size="10.5">1–5 switch Command Deck views · OS system theme sync · Neon HUD overlay</text>
 
         <!-- Keycaps & Badges -->
-        <rect x="16" y="54" width="32" height="22" rx="5" fill="#1B2436" stroke="#64D2FF" stroke-opacity="0.6" />
-        <text x="32" y="69" text-anchor="middle" fill="#64D2FF" font-size="11.5" font-weight="800" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">M</text>
-        <text x="55" y="69" fill="#CBD5E1" font-size="11">Command Deck</text>
+        <rect x="14" y="54" width="24" height="22" rx="5" fill="#1B2436" stroke="#64D2FF" stroke-opacity="0.6" />
+        <text x="26" y="69" text-anchor="middle" fill="#64D2FF" font-size="11" font-weight="800" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">M</text>
+        <text x="44" y="69" fill="#CBD5E1" font-size="10.5">Control Menu (⋮)</text>
 
-        <rect x="150" y="54" width="82" height="22" rx="5" fill="#1B2436" stroke="#A78BFA" stroke-opacity="0.6" />
-        <text x="191" y="69" text-anchor="middle" fill="#DDD6FE" font-size="11" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">Cmd/Ctrl+K</text>
-        <text x="239" y="69" fill="#CBD5E1" font-size="11">Palette</text>
+        <rect x="140" y="54" width="80" height="22" rx="5" fill="#1B2436" stroke="#A78BFA" stroke-opacity="0.6" />
+        <text x="180" y="69" text-anchor="middle" fill="#DDD6FE" font-size="10.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">Cmd/Ctrl+K</text>
+        <text x="226" y="69" fill="#CBD5E1" font-size="10.5">Palette</text>
 
-        <rect x="292" y="54" width="84" height="22" rx="5" fill="#07271F" stroke="#34D399" stroke-opacity="0.6" />
-        <text x="334" y="69" text-anchor="middle" fill="#6EE7B7" font-size="11" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">Neon HUD</text>
+        <rect x="272" y="54" width="32" height="22" rx="5" fill="#1B2436" stroke="#64D2FF" stroke-opacity="0.5" />
+        <text x="288" y="69" text-anchor="middle" fill="#7DD3FC" font-size="10.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">1–5</text>
+        <text x="310" y="69" fill="#CBD5E1" font-size="10.5">Views</text>
 
-        <rect x="388" y="54" width="114" height="22" rx="5" fill="#1E293B" stroke="#94A3B8" stroke-opacity="0.4" />
-        <text x="445" y="69" text-anchor="middle" fill="#E2E8F0" font-size="10.5" font-weight="600" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">system (OS)</text>
+        <rect x="352" y="54" width="76" height="22" rx="5" fill="#07271F" stroke="#34D399" stroke-opacity="0.6" />
+        <text x="390" y="69" text-anchor="middle" fill="#6EE7B7" font-size="10.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">Neon HUD</text>
+
+        <rect x="436" y="54" width="70" height="22" rx="5" fill="#1E293B" stroke="#94A3B8" stroke-opacity="0.4" />
+        <text x="471" y="69" text-anchor="middle" fill="#E2E8F0" font-size="10" font-weight="600" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">system</text>
       </g>
     </g>
 
@@ -197,52 +203,61 @@
       <!-- Layer 1 -->
       <g transform="translate(20, 50)">
         <rect x="0" y="0" width="518" height="106" rx="12" fill="#0B1322" stroke="#64D2FF" stroke-opacity="0.45" />
-        <rect x="14" y="12" width="128" height="20" rx="5" fill="#0D273B" stroke="#64D2FF" stroke-opacity="0.55" />
-        <text x="78" y="26" text-anchor="middle" fill="#64D2FF" font-size="10.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">LAYER 1 · DOM</text>
-        <text x="154" y="26" fill="#F4F6FA" font-size="13.5" font-weight="700">Prompt Injection &amp; Visual Occlusion Boundary</text>
+        <rect x="14" y="10" width="128" height="20" rx="5" fill="#0D273B" stroke="#64D2FF" stroke-opacity="0.55" />
+        <text x="78" y="24" text-anchor="middle" fill="#64D2FF" font-size="10.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">LAYER 1 · DOM</text>
+        <text x="154" y="24" fill="#F4F6FA" font-size="13" font-weight="700">Prompt Injection, OOPIF &amp; Bot Boundary</text>
 
-        <text x="16" y="51" fill="#7DD3FC" font-size="11" font-weight="700">TaintBit &amp; 2D Occlusion:</text>
-        <text x="168" y="51" fill="#CBD5E1" font-size="11">500 nodes p50 4.00ms · 20/20 Red-Team block (0 FP)</text>
+        <text x="14" y="46" fill="#7DD3FC" font-size="10.5" font-weight="700">TaintBit &amp; Layout2D:</text>
+        <text x="174" y="46" fill="#CBD5E1" font-size="10.5">500 nodes p50 4.00ms · 20/20 Red-Team block (0 FP)</text>
 
-        <text x="16" y="71" fill="#7DD3FC" font-size="11" font-weight="700">Sandwich Shield:</text>
-        <text x="168" y="71" fill="#CBD5E1" font-size="11">Isolates untrusted page text from system directives</text>
+        <text x="14" y="63" fill="#7DD3FC" font-size="10" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">frameId:backendNodeId:</text>
+        <text x="174" y="63" fill="#CBD5E1" font-size="10.5">OOPIF/iframe isolation + Sandwich Shield boundary</text>
 
-        <text x="16" y="91" fill="#7DD3FC" font-size="11" font-weight="700">Handoff Gate:</text>
-        <text x="168" y="91" fill="#CBD5E1" font-size="11">Deterministic human-in-the-loop pause (Auth / Captcha / Pay)</text>
+        <text x="14" y="80" fill="#7DD3FC" font-size="10.5" font-weight="700">HTTP-200 PoW Guard:</text>
+        <text x="174" y="80" fill="#CBD5E1" font-size="10.5">Detects JS/Anubis-PoW gates -&gt; Tier-2 escalation</text>
+
+        <text x="14" y="97" fill="#7DD3FC" font-size="10.5" font-weight="700">Handoff Gate:</text>
+        <text x="174" y="97" fill="#CBD5E1" font-size="10.5">Deterministic human pause (Auth / Captcha / Pay)</text>
       </g>
 
       <!-- Layer 2 -->
       <g transform="translate(20, 174)">
         <rect x="0" y="0" width="518" height="106" rx="12" fill="#0B1322" stroke="#F5B041" stroke-opacity="0.45" />
-        <rect x="14" y="12" width="154" height="20" rx="5" fill="#291E0D" stroke="#F5B041" stroke-opacity="0.55" />
-        <text x="91" y="26" text-anchor="middle" fill="#FCD34D" font-size="10.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">LAYER 2 · TRANSPORT</text>
-        <text x="180" y="26" fill="#F4F6FA" font-size="13.5" font-weight="700">Process, Pipe &amp; Network Isolation</text>
+        <rect x="14" y="10" width="154" height="20" rx="5" fill="#291E0D" stroke="#F5B041" stroke-opacity="0.55" />
+        <text x="91" y="24" text-anchor="middle" fill="#FCD34D" font-size="10.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">LAYER 2 · TRANSPORT</text>
+        <text x="180" y="24" fill="#F4F6FA" font-size="13" font-weight="700">Process, Pipe, CoW &amp; Network Isolation</text>
 
-        <text x="16" y="51" fill="#FDE68A" font-size="11" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">--remote-debugging-pipe:</text>
-        <text x="194" y="51" fill="#CBD5E1" font-size="11">FD pipe transport; no exposed localhost TCP port</text>
+        <text x="14" y="46" fill="#FDE68A" font-size="10" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">--remote-debugging-pipe:</text>
+        <text x="184" y="46" fill="#CBD5E1" font-size="10.5">FD pipe transport; no exposed localhost TCP port</text>
 
-        <text x="16" y="71" fill="#FDE68A" font-size="11" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">HostWriteBarrier:</text>
-        <text x="194" y="71" fill="#CBD5E1" font-size="11">Blocks unauthorized state/FS mutations in CoW workers</text>
+        <text x="14" y="63" fill="#FDE68A" font-size="10.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">HostWriteBarrier:</text>
+        <text x="184" y="63" fill="#CBD5E1" font-size="10">Intercepts POST/PUT/PATCH/DELETE until fork_commit/discard</text>
 
-        <text x="16" y="91" fill="#FDE68A" font-size="11" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">SSRF Guard:</text>
-        <text x="194" y="91" fill="#CBD5E1" font-size="11">Blocks loopback, RFC1918 &amp; cloud metadata on redirects</text>
+        <text x="14" y="80" fill="#FDE68A" font-size="10.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">Linux PSS Quota:</text>
+        <text x="184" y="80" fill="#CBD5E1" font-size="10.5">60s/120% bg-tab reclaim via smaps_rollup RSS/PSS</text>
+
+        <text x="14" y="97" fill="#FDE68A" font-size="10.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">SSRF Guard:</text>
+        <text x="184" y="97" fill="#CBD5E1" font-size="10.5">Blocks loopback, RFC1918 &amp; cloud metadata on redirects</text>
       </g>
 
       <!-- Layer 3 -->
       <g transform="translate(20, 298)">
         <rect x="0" y="0" width="518" height="106" rx="12" fill="#071F19" stroke="#34D399" stroke-opacity="0.52" />
-        <rect x="14" y="12" width="144" height="20" rx="5" fill="#063529" stroke="#34D399" stroke-opacity="0.6" />
-        <text x="86" y="26" text-anchor="middle" fill="#6EE7B7" font-size="10.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">LAYER 3 · VAULT</text>
-        <text x="170" y="26" fill="#F4F6FA" font-size="13.5" font-weight="700">Host Vault, Encryption &amp; Policy</text>
+        <rect x="14" y="10" width="144" height="20" rx="5" fill="#063529" stroke="#34D399" stroke-opacity="0.6" />
+        <text x="86" y="24" text-anchor="middle" fill="#6EE7B7" font-size="10.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">LAYER 3 · VAULT</text>
+        <text x="170" y="24" fill="#F4F6FA" font-size="13" font-weight="700">Host Vault, Encryption &amp; Policy</text>
 
-        <text x="16" y="51" fill="#6EE7B7" font-size="11" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">{{cred:...}} Host Vault:</text>
-        <text x="194" y="51" fill="#D1FAE5" font-size="11">Injected at host boundary; 0 secret bytes in LLM ctx</text>
+        <text x="14" y="46" fill="#6EE7B7" font-size="10.2" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">{{cred:...}} Host Vault:</text>
+        <text x="184" y="46" fill="#D1FAE5" font-size="10.5">Injected at host boundary; 0 secret bytes in LLM ctx</text>
 
-        <text x="16" y="71" fill="#6EE7B7" font-size="11" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">0o700/0o600 AES-GCM:</text>
-        <text x="194" y="71" fill="#D1FAE5" font-size="11">Encrypted store &amp; PlaybookV2 zero-plaintext artifacts</text>
+        <text x="14" y="63" fill="#6EE7B7" font-size="10.2" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">0o700/0o600 AES-GCM:</text>
+        <text x="184" y="63" fill="#D1FAE5" font-size="10.2">Encrypted store &amp; PlaybookV2 zero-plaintext artifacts</text>
 
-        <text x="16" y="91" fill="#6EE7B7" font-size="11" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">Default-Deny Policy:</text>
-        <text x="194" y="91" fill="#D1FAE5" font-size="11">Explicit origin, file-path &amp; capability allowlists</text>
+        <text x="14" y="80" fill="#6EE7B7" font-size="10.2" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">diff-baselines.json:</text>
+        <text x="184" y="80" fill="#D1FAE5" font-size="10.2">Atomic 0o700/0o600 persistent diff store (LRU 64, 24h TTL)</text>
+
+        <text x="14" y="97" fill="#6EE7B7" font-size="10.2" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">Default-Deny Policy:</text>
+        <text x="184" y="97" fill="#D1FAE5" font-size="10.5">Explicit origin, file-path &amp; capability allowlists</text>
       </g>
     </g>
 

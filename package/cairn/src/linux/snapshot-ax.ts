@@ -158,7 +158,7 @@ const headingRoles = new Set([
   "status",
 ]);
 const probeFunction =
-  "function () { const e = this.nodeType === 1 ? this : this.parentElement; if (!e) return { visible: false }; const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return { visible: r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth && s.visibility !== 'hidden' && s.display !== 'none', above: r.bottom <= 0, below: r.top >= innerHeight, loc: this.id && document.querySelectorAll('#' + CSS.escape(this.id)).length === 1 ? 'css:#' + CSS.escape(this.id) : undefined }; }";
+  "function () { const e = this.nodeType === 1 ? this : this.parentElement; if (!e) return { visible: false }; const r = e.getBoundingClientRect(); const s = getComputedStyle(e); let attrs = null; if (e.getAttribute) { const id = e.getAttribute('id'); const testid = e.getAttribute('data-testid') ?? e.getAttribute('data-test'); const name = e.getAttribute('name'); const type = e.getAttribute('type'); const href = e.getAttribute('href'); if (id !== null || testid !== null || name !== null || type !== null || href !== null) { attrs = {}; if (id !== null) attrs.id = id; if (testid !== null) attrs.testid = testid; if (name !== null) attrs.name = name; if (type !== null) attrs.type = type; if (href !== null) attrs.href = href; } } return { visible: r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth && s.visibility !== 'hidden' && s.display !== 'none', above: r.bottom <= 0, below: r.top >= innerHeight, loc: this.id && document.querySelectorAll('#' + CSS.escape(this.id)).length === 1 ? 'css:#' + CSS.escape(this.id) : undefined, attrs }; }";
 const probeConcurrency = 16;
 const fingerprintConcurrency = 16;
 const defaultNameLimit = 200;
@@ -208,6 +208,7 @@ type PNode = {
   children: PNode[];
   tier: 0 | 1 | 2 | 3 | 4;
   loc?: string;
+  attrs?: SnapshotNode["attrs"] | null;
   fields?: Record<string, string | number | boolean | null>;
   frameId?: string;
   frameProvenance?: "page" | "frame";
@@ -294,8 +295,14 @@ async function attachFingerprints(
     (node) =>
       node.backendNodeId !== undefined &&
       refIds.has(node.backendNodeId) &&
-      interactiveRoles.has(node.role),
+      interactiveRoles.has(node.role) &&
+      (node as SnapshotNode & { attrs?: unknown }).attrs === undefined,
   );
+  for (const node of nodes) {
+    if ((node as SnapshotNode & { attrs?: unknown }).attrs === null) {
+      delete (node as SnapshotNode & { attrs?: unknown }).attrs;
+    }
+  }
   const byFrame = new Map<string, SnapshotNode[]>();
   for (const node of targets) {
     const key = node.frameId ?? "";
@@ -376,8 +383,9 @@ function collectSnapshotNodes(roots: PNode[]): SnapshotNode[] {
       role: node.role,
       name: node.name,
       depth,
+      ...(node.attrs !== undefined ? { attrs: node.attrs } : {}),
       ...(node.frameId ? { frameId: node.frameId } : {}),
-    });
+    } as SnapshotNode & { attrs?: SnapshotNode["attrs"] | null });
     for (const child of node.children) visit(child, depth + 1);
   };
   for (const root of roots) visit(root, 0);
@@ -663,6 +671,41 @@ async function filterViewport(
 ): Promise<{ tree: PNode[]; offscreen: Offscreen }> {
   const offscreen = emptyOffscreen();
   const states = new Map<PNode, ProbeState>();
+  const pending = collectNodes(roots).filter((node) => node.id !== undefined);
+  const probes = pending.length
+    ? await mapLimit(pending, probeConcurrency, async (node) => {
+        const { object } = await cdp("DOM.resolveNode", {
+          backendNodeId: node.id,
+          objectGroup: "ego-snapshot",
+        });
+        if (!object?.objectId)
+          return {
+            visible: false,
+            above: false,
+            below: false,
+            loc: undefined,
+          };
+        const { result } = await cdp("Runtime.callFunctionOn", {
+          objectId: object.objectId,
+          functionDeclaration: probeFunction,
+          returnByValue: true,
+        });
+        return {
+          visible: Boolean(result?.value?.visible),
+          above: Boolean(result?.value?.above),
+          below: Boolean(result?.value?.below),
+          loc: result?.value?.loc,
+          attrs: result?.value?.attrs as
+            | SnapshotNode["attrs"]
+            | null
+            | undefined,
+        };
+      })
+    : [];
+  const probedByNode = new Map<PNode, (typeof probes)[number]>();
+  for (let i = 0; i < pending.length; i += 1) {
+    probedByNode.set(pending[i], probes[i]);
+  }
   let level: Array<{ node: PNode; inherited: ProbeState }> = roots.map(
     (node) => ({
       node,
@@ -672,39 +715,11 @@ async function filterViewport(
   while (level.length) {
     const current = level;
     level = [];
-    const pending = current.filter(({ node }) => node.id !== undefined);
-    const probes = pending.length
-      ? await mapLimit(pending, probeConcurrency, async ({ node }) => {
-          const { object } = await cdp("DOM.resolveNode", {
-            backendNodeId: node.id,
-            objectGroup: "ego-snapshot",
-          });
-          if (!object?.objectId)
-            return {
-              visible: false,
-              above: false,
-              below: false,
-              loc: undefined,
-            };
-          const { result } = await cdp("Runtime.callFunctionOn", {
-            objectId: object.objectId,
-            functionDeclaration: probeFunction,
-            returnByValue: true,
-          });
-          return {
-            visible: Boolean(result?.value?.visible),
-            above: Boolean(result?.value?.above),
-            below: Boolean(result?.value?.below),
-            loc: result?.value?.loc,
-          };
-        })
-      : [];
-    let probeIndex = 0;
     for (const item of current) {
       const { node, inherited } = item;
       let state: ProbeState = inherited;
       if (node.id !== undefined) {
-        const probe = probes[probeIndex++];
+        const probe = probedByNode.get(node);
         state = probe
           ? {
               visible: probe.visible,
@@ -713,6 +728,7 @@ async function filterViewport(
             }
           : { visible: true, above: false, below: false };
         if (includeStableLocator && probe?.loc) node.loc = probe.loc;
+        if (probe?.attrs !== undefined) node.attrs = probe.attrs;
       }
       states.set(node, state);
       if (!state.visible) {
@@ -752,6 +768,32 @@ type RenderOptions = {
   collect?: boolean;
   keyPrefix?: string;
 };
+
+function formatNodeStateSuffix(node: PNode, displayName: string): string {
+  const fields = node.fields;
+  if (!fields) return "";
+  const parts: string[] = [];
+  const rawValue = fields.value;
+  if (
+    ((typeof rawValue === "string" && rawValue.length > 0) ||
+      typeof rawValue === "number") &&
+    String(rawValue) !== displayName
+  ) {
+    const renderedValue =
+      typeof rawValue === "string"
+        ? truncateSnapshotName(rawValue, 80)
+        : String(rawValue);
+    parts.push(`value=${JSON.stringify(renderedValue)}`);
+  }
+  if (fields.checked === true) parts.push("[checked]");
+  else if (fields.checked === "mixed") parts.push("[checked=mixed]");
+  if (fields.selected === true) parts.push("[selected]");
+  if (fields.disabled === true) parts.push("[disabled]");
+  if (typeof fields.expanded === "boolean") {
+    parts.push(fields.expanded ? "[expanded]" : "[collapsed]");
+  }
+  return parts.length > 0 ? ` ${parts.join(" ")}` : "";
+}
 
 function renderTree(nodes: PNode[], options: RenderOptions) {
   const lines: string[] = [];
@@ -798,7 +840,8 @@ function renderTree(nodes: PNode[], options: RenderOptions) {
     const displayName = node.note
       ? node.name
       : truncateSnapshotName(node.name, options.nameLimit);
-    const line = `${"  ".repeat(depth)}${node.role}${displayName ? ` ${JSON.stringify(displayName)}` : ""}${node.id ? ` [ref=${node.id}]` : ""}`;
+    const stateSuffix = formatNodeStateSuffix(node, displayName);
+    const line = `${"  ".repeat(depth)}${node.role}${displayName ? ` ${JSON.stringify(displayName)}` : ""}${stateSuffix}${node.id ? ` [ref=${node.id}]` : ""}`;
     const nextLength = length + line.length + (lines.length ? 1 : 0);
     if (!options.maxResultLength || nextLength <= options.maxResultLength) {
       lines.push(line);
@@ -1106,7 +1149,13 @@ function withDiff(
 }
 
 export class LinuxSnapshot {
-  constructor(private cdp: CdpCall) {}
+  private axEnabled: boolean;
+  constructor(
+    private cdp: CdpCall,
+    internal?: { axEnabled?: boolean },
+  ) {
+    this.axEnabled = Boolean(internal?.axEnabled);
+  }
   async snapshot(
     opts: SnapshotOptions = {},
     diffInput?: SnapshotDiffInput,
@@ -1217,7 +1266,7 @@ export class LinuxSnapshot {
       if (error.error_code) throw error;
       throw egoError("EGO_SNAPSHOT_FAILED", error.message ?? String(error));
     } finally {
-      await this.cdp("Runtime.releaseObjectGroup", {
+      void this.cdp("Runtime.releaseObjectGroup", {
         objectGroup: "ego-snapshot",
       }).catch(() => {});
     }
@@ -1313,7 +1362,7 @@ export class LinuxSnapshot {
   }
 
   private async axTree(scope: string, rootBackendId?: number) {
-    await this.cdp("Accessibility.enable");
+    if (!this.axEnabled) await this.cdp("Accessibility.enable");
     const { nodes = [] } = await this.cdp("Accessibility.getFullAXTree");
     const tree = new Map<string, any>(
       nodes.map((node: any) => [node.nodeId, node]),

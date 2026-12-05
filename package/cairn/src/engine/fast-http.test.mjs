@@ -411,6 +411,23 @@ test("evaluateEscalationSignals avoids false positives on prose/docs/links and d
     html: '<html><body><div id="___gatsby"><div id="gatsby-focus-wrapper"><h1>Documentation Home</h1><p>Complete server-rendered documentation content with plenty of readable text for Tier-0.</p></div></div><script src="/app.js"></script></body></html>',
   });
   assert.equal(nonEmptyGatsby.shouldEscalate, false);
+
+  // 5. attachShadow in executable script routes directly to chrome-cdp, while blog prose does not
+  const shadowScript = evaluateEscalationSignals({
+    url: "https://app.example.test/wizard",
+    status: 200,
+    html: '<html><body><div id="host"></div><script>host.attachShadow({ mode: "open" })</script></body></html>',
+  });
+  assert.equal(shadowScript.shouldEscalate, true);
+  assert.equal(shadowScript.reason, "unsupported_api");
+  assert.equal(shadowScript.recommendedTarget, "chrome-cdp");
+
+  const shadowProse = evaluateEscalationSignals({
+    url: "https://docs.example.test/shadow-dom",
+    status: 200,
+    html: "<html><body><article><p>Call element.attachShadow({ mode: 'open' }) to create a shadow root.</p></article></body></html>",
+  });
+  assert.equal(shadowProse.shouldEscalate, false);
 });
 
 test("FastHttpDomEngine navigates SSR docs, follows static links, and reports snapshot delta", async () => {

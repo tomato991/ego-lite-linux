@@ -57,18 +57,21 @@ export class PageRefRegistry {
   invalidateChangedDocuments(
     targetId: string,
     documents: Map<string, string>,
-  ): void {
+  ): boolean {
     const state = this.#states.get(targetId);
-    if (!state) return;
+    if (!state) return false;
+    let changed = false;
     for (const ref of state.refs) {
       if (
         !ref.documentId ||
         ref.documentId !== pageRefDocumentId(ref, documents)
       ) {
+        if (ref.active) changed = true;
         ref.active = false;
       }
     }
     this.#rebuild(targetId);
+    return changed;
   }
 
   #register(

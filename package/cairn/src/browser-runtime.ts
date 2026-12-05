@@ -943,6 +943,7 @@ export async function ensureFrameSessions(
 
   const sessions = new Map<string, string>() as Map<string, string> & {
     parentFrameIds?: ReadonlyMap<string, string | undefined>;
+    rootFrameTree?: any;
   };
   const collectFrameSessions = (
     tree: any,
@@ -967,6 +968,7 @@ export async function ensureFrameSessions(
   sessions.parentFrameIds = new Map(
     [...sessions.keys()].map((frameId) => [frameId, parentFrameIdOf(frameId)]),
   );
+  if (frameTree) sessions.rootFrameTree = frameTree;
   return sessions;
 }
 

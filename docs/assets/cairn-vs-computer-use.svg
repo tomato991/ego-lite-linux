@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-labelledby="vs-title vs-desc">
+  <title id="vs-title">Cairn v1.4.0 vs. Vision Computer Use &amp; Raw Playwright/CDP</title>
+  <desc id="vs-desc">Comparison of Vision Screenshot Computer Use (VLM Click), Raw Playwright/CDP, and Cairn v1.4.0 Cognitive Browser OS across latency, token cost, and determinism and safety.</desc>
+  <defs>
+    <radialGradient id="obs-bg" cx="0.28" cy="0.18" r="0.95">
+      <stop offset="0%" stop-color="#161D2D" />
+      <stop offset="52%" stop-color="#0B0D12" />
+      <stop offset="100%" stop-color="#06080E" />
+    </radialGradient>
+    <linearGradient id="bevel-stroke" x1="8" y1="8" x2="1192" y2="352" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34" />
+      <stop offset="32%" stop-color="#64D2FF" stop-opacity="0.48" />
+      <stop offset="68%" stop-color="#34D399" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.05" />
+    </linearGradient>
+    <linearGradient id="cairn-bevel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.82" />
+      <stop offset="50%" stop-color="#64D2FF" stop-opacity="0.68" />
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0.42" />
+    </linearGradient>
+    <linearGradient id="bar-rose" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E11D48" />
+      <stop offset="100%" stop-color="#FB7185" />
+    </linearGradient>
+    <linearGradient id="bar-amber" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#D97706" />
+      <stop offset="100%" stop-color="#F5B041" />
+    </linearGradient>
+    <linearGradient id="bar-emerald" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#34D399" />
+    </linearGradient>
+    <radialGradient id="ambient-glow" cx="0.72" cy="0.52" r="0.52">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.14" />
+      <stop offset="55%" stop-color="#38BDF8" stop-opacity="0.07" />
+      <stop offset="100%" stop-color="#06080E" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="subtle-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#94A3B8" stroke-opacity="0.045" stroke-width="1" />
+    </pattern>
+    <clipPath id="frame-clip">
+      <rect x="8" y="8" width="1184" height="344" rx="22" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#frame-clip)" font-family="'IBM Plex Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <rect x="8" y="8" width="1184" height="344" rx="22" fill="url(#obs-bg)" />
+    <rect x="8" y="8" width="1184" height="344" rx="22" fill="url(#subtle-grid)" />
+    <ellipse cx="780" cy="190" rx="520" ry="200" fill="url(#ambient-glow)" />
+
+    <!-- Header -->
+    <g transform="translate(28, 18)">
+      <rect x="0" y="2" width="34" height="34" rx="8" fill="#0B0D12" stroke="url(#bevel-stroke)" stroke-width="1.2" />
+      <g transform="translate(1, 1) scale(0.062)">
+        <polygon points="159,346 256,333 256,424 152,424" fill="#64748B" />
+        <polygon points="256,333 353,320 360,424 256,424" fill="#1E293B" />
+        <polygon points="159,327 353,301 352,310 160,336" fill="#34D399" />
+        <polygon points="196,199 256,191 256,303 162,316" fill="#E2E8F0" />
+        <polygon points="256,191 316,199 350,290 256,303" fill="#64748B" />
+        <polygon points="256,104 202,162 208,184 256,177" fill="#F8FAFC" />
+        <polygon points="256,104 310,162 304,184 256,177" fill="#94A3B8" />
+        <polygon points="256,59 261,70 272,75 261,80 256,91 251,80 240,75 251,70" fill="#E0F7FF" />
+      </g>
+      <text x="46" y="19" fill="#F4F6FA" font-size="17" font-weight="700">Cairn v1.4.0 vs. Vision &quot;Computer Use&quot; &amp; Raw Playwright/CDP</text>
+      <text x="46" y="36" fill="#9AA9BE" font-size="11">Paradigm comparison across end-to-end latency, LLM token footprint, determinism &amp; isolation safety</text>
+
+      <rect x="844" y="4" width="300" height="26" rx="13" fill="#0B221D" stroke="#34D399" stroke-opacity="0.55" />
+      <circle cx="859" cy="17" r="3.5" fill="#34D399" />
+      <text x="870" y="21" fill="#A7F3D0" font-size="11" font-weight="700">32.58x Amortized · 87.96% Tokens Saved</text>
+    </g>
+
+    <line x1="28" y1="64" x2="1172" y2="64" stroke="#FFFFFF" stroke-opacity="0.08" />
+
+    <!-- Left Dimension Labels Column (x=28..168) -->
+    <g transform="translate(28, 76)">
+      <rect x="0" y="0" width="138" height="42" rx="9" fill="#0F1522" stroke="#FFFFFF" stroke-opacity="0.08" />
+      <text x="14" y="25" fill="#9AA9BE" font-size="10.5" font-weight="700" letter-spacing="1.0">DIMENSION</text>
+
+      <rect x="0" y="50" width="138" height="64" rx="10" fill="#111827" fill-opacity="0.84" stroke="#64D2FF" stroke-opacity="0.25" />
+      <text x="14" y="76" fill="#64D2FF" font-size="11" font-weight="700" letter-spacing="0.8">LATENCY</text>
+      <text x="14" y="95" fill="#9AA9BE" font-size="10">Turn &amp; Replay Speed</text>
+
+      <rect x="0" y="122" width="138" height="64" rx="10" fill="#111827" fill-opacity="0.84" stroke="#A78BFA" stroke-opacity="0.25" />
+      <text x="14" y="148" fill="#C4B5FD" font-size="11" font-weight="700" letter-spacing="0.8">TOKENS</text>
+      <text x="14" y="167" fill="#9AA9BE" font-size="10">Context Footprint</text>
+
+      <rect x="0" y="194" width="138" height="72" rx="10" fill="#111827" fill-opacity="0.84" stroke="#34D399" stroke-opacity="0.25" />
+      <text x="14" y="220" fill="#34D399" font-size="10.5" font-weight="700" letter-spacing="0.7">DETERMINISM</text>
+      <text x="14" y="238" fill="#9AA9BE" font-size="10">&amp; Safety Guarantees</text>
+    </g>
+
+    <!-- Column 1: Vision Screenshot "Computer Use" (VLM Click) -->
+    <g transform="translate(178, 76)">
+      <rect x="0" y="0" width="322" height="266" rx="14" fill="#121520" fill-opacity="0.86" stroke="#FB7185" stroke-opacity="0.35" stroke-width="1.2" />
+      <rect x="0" y="0" width="322" height="42" rx="14" fill="#1B131C" />
+      <rect x="0" y="28" width="322" height="14" fill="#1B131C" />
+      <text x="16" y="19" fill="#FDA4AF" font-size="12.5" font-weight="700">Vision &quot;Computer Use&quot; (VLM Click)</text>
+      <text x="16" y="34" fill="#9AA9BE" font-size="10">Screenshot loop + multimodal pixel grounding</text>
+
+      <!-- Latency Cell -->
+      <rect x="10" y="50" width="302" height="64" rx="9" fill="#0B0E16" stroke="#FB7185" stroke-opacity="0.22" />
+      <text x="20" y="70" fill="#FDA4AF" font-size="13.5" font-weight="800" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">2,000–8,000 ms/turn</text>
+      <rect x="20" y="79" width="280" height="7" rx="3.5" fill="#1E293B" />
+      <rect x="20" y="79" width="280" height="7" rx="3.5" fill="url(#bar-rose)" />
+      <text x="20" y="102" fill="#9AA9BE" font-size="10">Frame capture + VLM inference per action</text>
+
+      <!-- Tokens Cell -->
+      <rect x="10" y="122" width="302" height="64" rx="9" fill="#0B0E16" stroke="#FB7185" stroke-opacity="0.22" />
+      <text x="20" y="142" fill="#FDA4AF" font-size="13" font-weight="800" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">1,500–4,000 img tok/step</text>
+      <rect x="20" y="151" width="280" height="7" rx="3.5" fill="#1E293B" />
+      <rect x="20" y="151" width="280" height="7" rx="3.5" fill="url(#bar-rose)" />
+      <text x="20" y="174" fill="#9AA9BE" font-size="10">Full-viewport image tiles resent every turn</text>
+
+      <!-- Safety Cell -->
+      <rect x="10" y="194" width="302" height="64" rx="9" fill="#0B0E16" stroke="#FB7185" stroke-opacity="0.22" />
+      <text x="20" y="213" fill="#FCA5A5" font-size="11.5" font-weight="700">Pixel-guessing &amp; live mutation risk</text>
+      <text x="20" y="231" fill="#CBD5E1" font-size="10.2">Sensitive to DPI, scroll &amp; layout shifts</text>
+      <text x="20" y="247" fill="#9AA9BE" font-size="10">No CoW fork, no write barrier, no self-heal</text>
+    </g>
+
+    <!-- Column 2: Raw Playwright / CDP -->
+    <g transform="translate(512, 76)">
+      <rect x="0" y="0" width="322" height="266" rx="14" fill="#121722" fill-opacity="0.86" stroke="#F5B041" stroke-opacity="0.38" stroke-width="1.2" />
+      <rect x="0" y="0" width="322" height="42" rx="14" fill="#1E1810" />
+      <rect x="0" y="28" width="322" height="14" fill="#1E1810" />
+      <text x="16" y="19" fill="#FDE68A" font-size="12.5" font-weight="700">Raw Playwright / CDP</text>
+      <text x="16" y="34" fill="#9AA9BE" font-size="10">Full browser tabs + imperative selector scripts</text>
+
+      <!-- Latency Cell -->
+      <rect x="10" y="50" width="302" height="64" rx="9" fill="#0B0F18" stroke="#F5B041" stroke-opacity="0.24" />
+      <text x="20" y="70" fill="#FCD34D" font-size="13.5" font-weight="800" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">139.8 ms <tspan font-size="10.5" font-weight="600" fill="#CBD5E1">baseline / tab</tspan></text>
+      <rect x="20" y="79" width="280" height="7" rx="3.5" fill="#1E293B" />
+      <rect x="20" y="79" width="112" height="7" rx="3.5" fill="url(#bar-amber)" />
+      <text x="20" y="102" fill="#9AA9BE" font-size="10">13,980 ms across 100 runs (full render path)</text>
+
+      <!-- Tokens Cell -->
+      <rect x="10" y="122" width="302" height="64" rx="9" fill="#0B0F18" stroke="#F5B041" stroke-opacity="0.24" />
+      <text x="20" y="142" fill="#FCD34D" font-size="13" font-weight="800" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">110,045 tok <tspan font-size="10.5" font-weight="600" fill="#CBD5E1">/ 33 turns legacy</tspan></text>
+      <rect x="20" y="151" width="280" height="7" rx="3.5" fill="#1E293B" />
+      <rect x="20" y="151" width="186" height="7" rx="3.5" fill="url(#bar-amber)" />
+      <text x="20" y="174" fill="#9AA9BE" font-size="10">80.4% acc · 293K raw HTML / verbose trees</text>
+
+      <!-- Safety Cell -->
+      <rect x="10" y="194" width="302" height="64" rx="9" fill="#0B0F18" stroke="#F5B041" stroke-opacity="0.24" />
+      <text x="20" y="213" fill="#FDE68A" font-size="11.5" font-weight="700">Heavy Chrome for static DOM &amp; 0 CoW</text>
+      <text x="20" y="231" fill="#CBD5E1" font-size="10.2">0 CoW rollback on side-effect mutations</text>
+      <text x="20" y="247" fill="#9AA9BE" font-size="10">Breaks on 401/schema_drift without auto-heal</text>
+    </g>
+
+    <!-- Column 3: Cairn v1.4.0 Cognitive Browser OS (Highlighted) -->
+    <g transform="translate(846, 76)">
+      <rect x="0" y="0" width="326" height="266" rx="14" fill="#081C18" fill-opacity="0.92" stroke="url(#cairn-bevel)" stroke-width="1.5" />
+      <rect x="0" y="0" width="326" height="42" rx="14" fill="#072822" />
+      <rect x="0" y="28" width="326" height="14" fill="#072822" />
+      <text x="16" y="19" fill="#F4F6FA" font-size="12.5" font-weight="700">Cairn v1.4.0 Cognitive Browser OS</text>
+      <text x="16" y="34" fill="#6EE7B7" font-size="10">4-Tier Hybrid + CoW + Self-Healing Playbooks</text>
+
+      <!-- Latency Cell -->
+      <rect x="10" y="50" width="306" height="64" rx="9" fill="#061412" stroke="#34D399" stroke-opacity="0.38" />
+      <text x="20" y="70" fill="#34D399" font-size="13.5" font-weight="800" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">1.34 ms p50 <tspan font-size="10" font-weight="600" fill="#A7F3D0">causal · 1.17–3.62ms T0</tspan></text>
+      <rect x="20" y="79" width="284" height="7" rx="3.5" fill="#0D2923" />
+      <rect x="20" y="79" width="10" height="7" rx="3.5" fill="url(#bar-emerald)" />
+      <text x="20" y="102" fill="#D1FAE5" font-size="10">82.07 ms Quiescence SPA · 88.54x warm replay</text>
+
+      <!-- Tokens Cell -->
+      <rect x="10" y="122" width="306" height="64" rx="9" fill="#061412" stroke="#64D2FF" stroke-opacity="0.38" />
+      <text x="20" y="142" fill="#64D2FF" font-size="13" font-weight="800" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">68.96 tok/run <tspan font-size="10.5" font-weight="700" fill="#34D399">· 87.96% saved</tspan></text>
+      <rect x="20" y="151" width="284" height="7" rx="3.5" fill="#0D2923" />
+      <rect x="20" y="151" width="16" height="7" rx="3.5" fill="url(#bar-emerald)" />
+      <text x="20" y="174" fill="#D1FAE5" font-size="10">10,965 tok Agent-OS (9 turns) · -98.3% snapshot</text>
+
+      <!-- Safety Cell -->
+      <rect x="10" y="194" width="306" height="64" rx="9" fill="#061412" stroke="#34D399" stroke-opacity="0.45" />
+      <text x="20" y="213" fill="#6EE7B7" font-size="11.2" font-weight="700">Native CDP+AX + 4-Tier Hybrid</text>
+      <text x="20" y="231" fill="#D1FAE5" font-size="10.2">CoW fork() + HostWriteBarrier + 0o600 Vault</text>
+      <text x="20" y="247" fill="#A7F3D0" font-size="10">Self-Healing Causal Playbooks (100% acc)</text>
+    </g>
+
+    <!-- Outer Top-Lit Bevel Frame -->
+    <rect x="9" y="9" width="1182" height="342" rx="21" fill="none" stroke="url(#bevel-stroke)" stroke-width="2" />
+  </g>
+</svg>

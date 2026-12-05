@@ -7,6 +7,17 @@ Cairn releases follow SemVer (`1.0.0+`; previously `0.N.M`). The harness API and
 the upstream `2.2.1` version so they keep matching the ego-browser contract
 Cairn implements; older `2.2.1-linux.N` packages came before the rename.
 
+## 1.4.0 - 2026-12-06
+
+- **Predictive Routing Cache & Escalation Demotion (`src/engine/router.ts`, `src/engine/fast-http-engine.ts`, `src/engine/hybrid-router.test.mjs`)**:
+  - Added origin/path-aware `PredictiveRouteCache` in `HybridEngineRouter` so repeated dynamic routes jump directly to the learned optimal kernel without redundant Tier-0 probes, while supporting clean cross-route demotion back to lightweight kernels.
+  - Hardened SPA/dynamic script escalation signals in `FastHttpDomEngine` with preserved fallback telemetry (`fast-http.test.mjs`).
+- **4B Small-Model Closed-Loop Affordance & Shadow DOM Hydration Latency Peak Shaving (`src/linux/snapshot-ax.ts`, `src/driver/settle.ts`, `src/driver/page-waits.ts`, `src/driver/page-actions.ts`, `src/snapshot-result.ts`, `src/page-model.ts`)**:
+  - Enriched accessible role/name affordance extraction (`snapshot-ax.ts`) and open `shadowRoot` interactive control detection in `settle.ts` (`armScript` + `armSettle` `ShadowRoot` test in `settle.test.mjs`), lifting local `Qwen3.5-4B` (`:11435`, `temp=0`, `9000` char cap, 5 tasks) closed-loop pass rate from **`3/5 (60%)` -> `5/5 (100%)`** (`7,296` total tokens, `1,490.62 ms` `browserMs` vs `@playwright/mcp` `4/5 (80%)` / `8,388.52 ms` `browserMs`).
+  - Parallelized post-snapshot validation/backfill/document verification (`page-model.ts`, `snapshot-result.ts`), eliminated redundant post-snapshot and single-frame action `Target.getTargets` IPC round-trips (`#singleFrameTargets`), tuned progressive polling (`page-waits.ts`), and dispatched un-delayed click press/release concurrently (`page-actions.ts`), cutting `/shadow-dom-form` end-to-end latency from **`1,506.9 ms` -> `627.345 ms`** (`2.40x` speedup, beating `<= 650 ms` gate).
+- **Verified `v1.4.0` Horizontal Benchmarks & Full-Stack Lockstep (`scripts/bench/artifacts/matrix-harness-latest.json`, `webarena-archetypes-latest.json`, `version.ts`, `assets/home.html`, `docs/assets/*.svg`)**:
+  - Preserved **`16/16 (100%)`** on `webarena-archetypes` (`cairnCold` `48/48` `p50=97.405 ms`, `cairnWarm` `48/48` `p50=14.036 ms`, `6.94x` warm speedup), **`100%` (`6/6`)** covert prompt injection blocking (vs `50%` across competitors), and synchronized `1.4.0` across runtime, packages, `home.html`, SVG diagrams, docs, and benchmark harnesses.
+
 ## 1.3.0 - 2026-12-05
 
 - **Generic HTTP-200 Bot/PoW Interstitial & Empty-DOM Escalation Hardening (`src/engine/fast-http-engine.ts`, `worker-spa-engine.ts`, `worker-spa-runtime.ts`, `bot-interstitial-escalation.test.mjs`)**:

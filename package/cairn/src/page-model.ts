@@ -2395,6 +2395,7 @@ class Page {
     string,
     { backendNodeId: number; role: string; name: string; frameId?: string }
   >();
+  #singleFrameTargets = new Set<string>();
 
   get targetId(): string | undefined {
     return this.#targetId;
@@ -2507,7 +2508,7 @@ class Page {
             deadline,
           });
         },
-        { inputAction: false, sessionTimeoutMs: timeoutMs },
+        { inputAction: false, waitUntil, sessionTimeoutMs: timeoutMs },
       );
       if (settleSettings)
         receipt.settle = await this.#settleWith(page, settleSettings);
@@ -2541,7 +2542,7 @@ class Page {
           deadline,
         });
       },
-      { inputAction: false, sessionTimeoutMs: timeoutMs },
+      { inputAction: false, waitUntil, sessionTimeoutMs: timeoutMs },
     );
     if (settleSettings)
       receipt.settle = await this.#settleWith(page, settleSettings);
@@ -3039,38 +3040,50 @@ class Page {
         snapshotOptions.mode !== undefined &&
         snapshotOptions.mode !== "legacy" &&
         process.env.EGO_SNAPSHOT_PRUNE !== "0";
-      const capture = async () => {
-        const result = await this.#services.snapshot({
+      let [{ documents, iframeSessions }] = await Promise.all([
+        this.#pageDocumentsWithSessions(page, sessionId),
+        this.#loadRefs(page),
+      ]);
+      let result: any;
+      let header = "";
+      let overflow = "";
+      for (let attempt = 0; ; attempt += 1) {
+        const beforeDocuments = documents;
+        result = await this.#services.snapshot({
           ...snapshotOptions,
           ...(root === undefined ? {} : { root }),
           scope: snapshotScope,
           includeActionMarks: options.includeActionMarks ?? true,
           includeStableLocator: options.includeStableLocator ?? true,
         });
-        const iframeSessions =
+        const postSessions =
           Array.isArray(result?.refs) && result.refs.length > 0
-            ? await this.#frameSessions(page)
+            ? iframeSessions
             : new Map<string, string>();
-        await preparePageSnapshotResult(
-          this.#services,
-          sessionId,
-          iframeSessions,
-          result,
-          rootContext,
-        );
-        return result;
-      };
-      // An input action that triggers a navigation returns before the new
-      // document commits, so the commit often lands inside the very next
-      // snapshot. A capture that straddles a commit mixes two documents and is
-      // discarded; the documents read after it are the baseline for the retry,
-      // which captures the stable new document in the common case.
-      let documents = await this.#pageDocuments(page, sessionId);
-      let result: Awaited<ReturnType<typeof capture>>;
-      for (let attempt = 0; ; attempt += 1) {
-        const beforeDocuments = documents;
-        result = await capture();
-        documents = await this.#pageDocuments(page, sessionId);
+        let docState: {
+          documents: Map<string, string>;
+          iframeSessions: Map<string, string>;
+        };
+        [, docState, header, overflow] = await Promise.all([
+          preparePageSnapshotResult(
+            this.#services,
+            sessionId,
+            postSessions,
+            result,
+            rootContext,
+          ),
+          this.#postSnapshotDocuments(
+            page,
+            sessionId,
+            beforeDocuments,
+            iframeSessions,
+          ),
+          this.#snapshotHeader(page),
+          snapshotScope === "only_within_viewport"
+            ? this.#viewportOverflowHint(sessionId, result?.offscreen)
+            : Promise.resolve(""),
+        ]);
+        ({ documents, iframeSessions } = docState);
         if (rootRefId) {
           // The subtree root is a node of the document the refs were taken
           // from. Once that document is gone, a retry would capture whatever
@@ -3102,7 +3115,11 @@ class Page {
       for (const ref of result?.refs || []) {
         ref.documentId = pageRefDocumentId(ref, documents);
       }
-      await this.#loadRefs(page);
+      if (iframeSessions.size === 0 && documents.size === 2) {
+        this.#singleFrameTargets.add(page.targetId);
+      } else {
+        this.#singleFrameTargets.delete(page.targetId);
+      }
       this.#services.pageRefs.invalidateChangedDocuments(
         page.targetId,
         documents,
@@ -3126,11 +3143,6 @@ class Page {
           this.#services.pageRefs.invalidateBackends(page.targetId, removed);
       }
       const content = result?.content || "";
-      const header = await this.#snapshotHeader(page);
-      const overflow =
-        snapshotScope === "only_within_viewport"
-          ? await this.#viewportOverflowHint(sessionId, result?.offscreen)
-          : "";
       let body = content;
       let publicDiff = diff;
       let publicDiffText: string | undefined;
@@ -4587,11 +4599,11 @@ class Page {
     remainingMs: number,
     ...selectors: string[]
   ): Promise<{ refMap: RefMap; iframeSessions: Map<string, string> }> {
-    const refMap = await this.#refMapForAction(page, sessionId, ...selectors);
-    const iframeSessions = await this.#frameSessions(
-      page,
-      Math.max(1, remainingMs),
-    );
+    const { refMap, iframeSessions: resolvedSessions } =
+      await this.#refMapForActionWithSessions(page, sessionId, ...selectors);
+    const iframeSessions =
+      resolvedSessions ??
+      (await this.#frameSessions(page, Math.max(1, remainingMs)));
     return { refMap, iframeSessions };
   }
 
@@ -4837,10 +4849,12 @@ class Page {
       // Navigation already waits on page lifecycle; only input actions need
       // the ordering round trip to see a popup created by the input itself.
       inputAction = true,
+      waitUntil,
       sessionTimeoutMs,
     }: {
       guardFileChooser?: boolean;
       inputAction?: boolean;
+      waitUntil?: PageGotoWaitUntil;
       sessionTimeoutMs?: number;
     } = {},
   ): Promise<{ value: T; receipt: PageActionReceipt }> {
@@ -4872,12 +4886,14 @@ class Page {
                 cancel: true,
               })
             : undefined;
-        const popupWatch = await this.#watchPopups(inputAction);
+        const [popupWatch, , fileInputProbe] = await Promise.all([
+          this.#watchPopups(inputAction),
+          fileChooserGuard?.ready,
+          fileChooserGuard
+            ? this.#installFileInputProbe(sessionId)
+            : Promise.resolve(false),
+        ]);
         try {
-          await fileChooserGuard?.ready;
-          const fileInputProbe = fileChooserGuard
-            ? await this.#installFileInputProbe(sessionId)
-            : false;
           let actionError: unknown;
           let value: T | undefined;
           try {
@@ -4896,20 +4912,43 @@ class Page {
           }
 
           if (!inputAction) {
-            await this.#services.sleep(NAVIGATION_FRAME_SETTLE_MS);
+            let needsFrameSettle = true;
+            if (waitUntil && waitUntil !== "commit") {
+              try {
+                const probe = await this.#services.cdp(
+                  "Runtime.evaluate",
+                  {
+                    expression: "window.frames.length > 0",
+                    returnByValue: true,
+                  },
+                  sessionId,
+                );
+                if (probe?.result?.value === false) needsFrameSettle = false;
+              } catch {
+                needsFrameSettle = true;
+              }
+            }
+            if (needsFrameSettle) {
+              await this.#services.sleep(NAVIGATION_FRAME_SETTLE_MS);
+            }
           }
           let popupError: unknown;
           let popups: PopupReceiptEntry[] = [];
-          try {
-            popups = await popupWatch.collect(sessionId);
-          } catch (error) {
-            popupError = error;
-          }
+          const shouldReadFileProbe =
+            Boolean(fileChooserGuard && !fileChooserGuard.peek()) &&
+            Boolean(fileInputProbe);
+          const [popupResult, clickedFileInput] = await Promise.all([
+            popupWatch.collect(sessionId).catch((error) => {
+              popupError = error;
+              return [] as PopupReceiptEntry[];
+            }),
+            shouldReadFileProbe
+              ? this.#readFileInputProbe(sessionId)
+              : Promise.resolve<boolean | null>(null),
+          ]);
+          popups = popupResult;
 
           if (fileChooserGuard && !fileChooserGuard.peek()) {
-            const clickedFileInput = fileInputProbe
-              ? await this.#readFileInputProbe(sessionId)
-              : null;
             if (clickedFileInput !== false) {
               await Promise.race([
                 fileChooserGuard.event.catch(() => {}),
@@ -5208,16 +5247,29 @@ class Page {
     sessionId: string,
     ...selectors: string[]
   ): Promise<RefMap> {
+    return (
+      await this.#refMapForActionWithSessions(page, sessionId, ...selectors)
+    ).refMap;
+  }
+
+  async #refMapForActionWithSessions(
+    page: PageTarget,
+    sessionId: string,
+    ...selectors: string[]
+  ): Promise<{ refMap: RefMap; iframeSessions?: Map<string, string> }> {
     if (!selectors.some((selector) => parseRef(selector))) {
-      return this.#services.pageRefs.forTarget(page.targetId);
+      return { refMap: this.#services.pageRefs.forTarget(page.targetId) };
     }
-    await this.#loadRefs(page);
+    const [, { documents, iframeSessions }] = await Promise.all([
+      this.#loadRefs(page),
+      this.#singleFrameTargets.has(page.targetId)
+        ? this.#readSingleFrameDocuments(page, sessionId)
+        : this.#pageDocumentsWithSessions(page, sessionId),
+    ]);
     const registry = this.#services.pageRefs;
-    registry.invalidateChangedDocuments(
-      page.targetId,
-      await this.#pageDocuments(page, sessionId),
-    );
-    await this.#saveRefs(page);
+    if (registry.invalidateChangedDocuments(page.targetId, documents)) {
+      await this.#saveRefs(page);
+    }
     const refs = registry.forTarget(page.targetId);
     for (const [key, alias] of this.#healAliases) {
       const [targetId, refId] = key.split("\u0000");
@@ -5277,7 +5329,7 @@ class Page {
         { code: "stale_ref", reason, refId, hint: "take a new snapshot" },
       );
     }
-    return refs;
+    return { refMap: refs, iframeSessions };
   }
 
   async #healStaleRef(
@@ -5366,7 +5418,66 @@ class Page {
     page: PageTarget,
     sessionId: string,
   ): Promise<Map<string, string>> {
-    const iframeSessions = await this.#frameSessions(page);
+    return (await this.#pageDocumentsWithSessions(page, sessionId)).documents;
+  }
+
+  async #readSingleFrameDocuments(
+    page: PageTarget,
+    sessionId: string,
+  ): Promise<{
+    documents: Map<string, string>;
+    iframeSessions: Map<string, string>;
+  }> {
+    const response = await this.#services.cdp(
+      "Page.getFrameTree",
+      {},
+      sessionId,
+    );
+    const tree = (response?.result || response)?.frameTree;
+    if (
+      typeof tree?.frame?.id === "string" &&
+      typeof tree.frame.loaderId === "string" &&
+      (!Array.isArray(tree.childFrames) || tree.childFrames.length === 0)
+    ) {
+      this.#singleFrameTargets.add(page.targetId);
+      const root = JSON.stringify([
+        tree.frame.id,
+        tree.frame.loaderId,
+        tree.frame.id,
+        tree.frame.loaderId,
+      ]);
+      const documents = new Map<string, string>();
+      documents.set(tree.frame.id, root);
+      documents.set("", root);
+      return { documents, iframeSessions: new Map<string, string>() };
+    }
+    this.#singleFrameTargets.delete(page.targetId);
+    return this.#pageDocumentsWithSessions(page, sessionId);
+  }
+
+  async #postSnapshotDocuments(
+    page: PageTarget,
+    sessionId: string,
+    beforeDocuments: Map<string, string>,
+    beforeIframeSessions: Map<string, string>,
+  ): Promise<{
+    documents: Map<string, string>;
+    iframeSessions: Map<string, string>;
+  }> {
+    if (beforeIframeSessions.size === 0 && beforeDocuments.size === 2) {
+      return this.#readSingleFrameDocuments(page, sessionId);
+    }
+    this.#singleFrameTargets.delete(page.targetId);
+    return this.#pageDocumentsWithSessions(page, sessionId);
+  }
+
+  async #pageDocumentsWithSessions(
+    page: PageTarget,
+    sessionId: string,
+  ): Promise<{
+    documents: Map<string, string>;
+    iframeSessions: Map<string, string>;
+  }> {
     const readTree = async (session: string) => {
       const response = await this.#services.cdp(
         "Page.getFrameTree",
@@ -5375,7 +5486,10 @@ class Page {
       );
       return (response.result || response).frameTree;
     };
-    const tree = await readTree(sessionId);
+    const iframeSessions = await this.#frameSessions(page);
+    const cachedTree = (iframeSessions as { rootFrameTree?: any })
+      .rootFrameTree;
+    const tree = cachedTree ?? (await readTree(sessionId));
     const documents = new Map<string, string>();
     const visit = (node) => {
       if (
@@ -5410,7 +5524,7 @@ class Page {
     );
     for (const frame of frames) visit(frame);
     documents.set("", root);
-    return documents;
+    return { documents, iframeSessions };
   }
 
   async #loadRefs(page: PageTarget): Promise<void> {

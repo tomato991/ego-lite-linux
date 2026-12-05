@@ -326,20 +326,22 @@ export async function preparePageSnapshotResult(
     typeof result?.content === "string"
       ? iframeDescendantRefIds(result.content)
       : new Set<string>();
-  const validIndexes = await validateLocatorBackendNodes(
-    adapter,
-    pageSessionId,
-    iframeSessions,
-    snapshotLocatorCandidates(refs),
-  );
+  const [validIndexes] = await Promise.all([
+    validateLocatorBackendNodes(
+      adapter,
+      pageSessionId,
+      iframeSessions,
+      snapshotLocatorCandidates(refs),
+    ),
+    backfillSnapshotFrameIds(
+      adapter,
+      pageSessionId,
+      iframeSessions,
+      result,
+      descendantRefIds,
+    ),
+  ]);
   const validRefs = new Set(refs.filter((_, index) => validIndexes.has(index)));
-  await backfillSnapshotFrameIds(
-    adapter,
-    pageSessionId,
-    iframeSessions,
-    result,
-    descendantRefIds,
-  );
   for (const ref of refs) {
     const refId = ref.refId ?? ref.backendNodeId;
     if (ref.frameId) {

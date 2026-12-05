@@ -1,159 +1,148 @@
-This translation is from upstream and may be outdated; see README.md for the Linux port.
-
 <div align="center">
 
-<img src="docs/upstream/banner.png" alt="ego lite" width="100%" />
+<img src="docs/assets/cairn-hero-architecture.svg" alt="Cairn v1.3.0 Architecture" width="100%" />
 
-**Самый быстрый браузер для ИИ-агентов, которые автоматизируют веб**
+# Cairn
 
-<a href="https://trendshift.io/repositories/42334?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-42334" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/42334" alt="citrolabs%2Fego-lite | Trendshift" width="250" height="55"/></a>
+**Нативный для Linux мульти-ядерный браузер для ИИ-агентов и Chrome/CDP-хост, совместимый с harness `ego-browser`.**
 
-<p>
-  <a href="https://cdn.ego.app/setup/macos/arm64/egolite-Y7MbxKIuhzFB.dmg"><img src="https://img.shields.io/badge/Download-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Apple Silicon" /></a>
-  <a href="https://cdn.ego.app/setup/macos/x64/egolite-Y7MbxKIuhzFB.dmg"><img src="https://img.shields.io/badge/Download-Intel-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Intel" /></a>
-  <a href="https://cdn.ego.app/setup/windows/x64/egoliteSetup-Y7MbxKIuhzFB.exe"><img src="https://img.shields.io/badge/Download-Windows-000000?style=for-the-badge&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMGgxMS4zNzd2MTEuMzcySDB6bTEyLjYyMyAwSDI0djExLjM3MkgxMi42MjN6TTAgMTIuNjIzaDExLjM3N1YyNEgwem0xMi42MjMgMEgyNFYyNEgxMi42MjN6Ii8%2BPC9zdmc%2B" alt="Download for Windows" /></a>
-  <a href="https://discord.gg/5eGZVvHbTq"><img src="https://img.shields.io/badge/Discord-Join-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord" /></a>
-  <a href="https://x.com/ego_agent"><img src="https://img.shields.io/badge/Follow-%40ego__agent-000000?style=for-the-badge&logo=x&logoColor=white" alt="Follow @ego_agent on X" /></a>
-  <a href="https://lite.ego.app/document/"><img src="https://img.shields.io/badge/Docs-lite.ego.app-1E90FF?style=for-the-badge&logo=gitbook&logoColor=white" alt="Docs" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-3DA639?style=for-the-badge" alt="License MIT" /></a>
-</p>
+Cairn объединяет движки без Chrome (`FastHttpDomEngine`) и изолированные SPA-ядра (`WorkerSpaEngine`) с постоянным Chrome/CDP, `RemoteCdp`, `FirefoxBiDi` и внешними процессами `ExternalProc` — предоставляя пространства `TaskSpace`, инкрементальные `diff`-снимки, спекулятивный CoW `fork()` с `HostWriteBarrier`, самовосстанавливающиеся причинные плейбуки (`CausalPlaybookStoreV2`) и MCP-сервер с 17 инструментами.
+
+[![Version v1.3.0](https://img.shields.io/badge/version-v1.3.0-64D2FF?style=flat-square&labelColor=0B0F19)](CHANGELOG.md)
+[![Live Bench 25/32 PASS](https://img.shields.io/badge/live_bench-25%2F32_PASS-34D399?style=flat-square&labelColor=0B0F19)](package/cairn/scripts/bench/README.md)
+[![MCP 17 Tools](https://img.shields.io/badge/MCP-17_Tools-38BDF8?style=flat-square&labelColor=0B0F19)](docs/mcp.md)
+[![Linux x86_64 | Node >=22](https://img.shields.io/badge/platform-Linux_x86__64_%7C_Node_%3E%3D22-A78BFA?style=flat-square&labelColor=0B0F19)](docs/release.md)
+[![MIT License](https://img.shields.io/badge/license-MIT-F5B041?style=flat-square&labelColor=0B0F19)](LICENSE)
 
 <p>
-  <a href="README.md">English</a> ·
-  <a href="README.zh-CN.md">简体中文</a> ·
-  <a href="README.ja.md">日本語</a> ·
-  <a href="README.ko.md">한국어</a> ·
-  <a href="README.pt.md">Português</a> ·
-  <a href="README.es.md">Español</a> ·
-  <a href="README.fr.md">Français</a> ·
-  <a href="README.it.md">Italiano</a> ·
+  <a href="README.md">English</a> |
+  <a href="README.zh-CN.md">简体中文</a> |
+  <a href="README.ja.md">日本語</a> |
+  <a href="README.ko.md">한국어</a> |
+  <a href="README.pt.md">Português</a> |
+  <a href="README.es.md">Español</a> |
+  <a href="README.fr.md">Français</a> |
+  <a href="README.it.md">Italiano</a> |
   <b>Русский</b>
 </p>
 
+[Почему Cairn](#почему-нативный-cdpdom--agent-os-быстрее-computer-use) · [4-уровневая архитектура](#4-уровневая-гибридная-архитектура-и-усиление-v130) · [Бенчмарки](#подтверждённые-бенчмарки-v130) · [Установка и запуск](#реальная-установка-и-использование-в-linux) · [Безопасность](#безопасность-ноль-телеметрии-и-совместимость)
+
 </div>
 
-ego (lite) — браузер, в котором вы и ваши ИИ-агенты работаете параллельно. Каждый агент выполняет свои браузерные задачи в собственном Space (изолированном рабочем пространстве внутри одного браузера), пока вы работаете в своём, — и ни один агент не отнимет у вас браузер. А сама автоматизация проходит быстрее и тратит меньше токенов.
+---
 
-Существующие инструменты вроде browser-use и agent-browser — это не браузеры, а прослойка, которая подключается к браузеру со стороны. Своего у них нет, поэтому запускать приходится отдельный: данные вашего профиля переносятся редко и не полностью, соединение нестабильно, а управление вы в итоге делите с агентом. ego lite — это один браузер, с самого начала рассчитанный на то, что вы работаете в нём вдвоём с агентом. Никакой дополнительной настройки, и агент всегда может получить доступ к вашим реальным логинам и вкладкам через `ego-browser`.
-
-## Демо
-
-https://github.com/user-attachments/assets/ffe7954b-58ee-411e-b35d-ec30c58a08bc
-
-## Быстрый старт
-
-ego lite работает на macOS и Windows, а Linux — в [дорожной карте](https://lite.ego.app/roadmap).
-
-### 1. Установка
-
-Выберите способ, который вам удобнее.
-
-**1.1 Скачайте приложение**
-
-<a href="https://cdn.ego.app/setup/macos/arm64/egolite-Y7MbxKIuhzFB.dmg"><img src="https://img.shields.io/badge/⬇%20Apple%20Silicon-.dmg-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Download ego lite for Apple Silicon" /></a>
-<a href="https://cdn.ego.app/setup/macos/x64/egolite-Y7MbxKIuhzFB.dmg"><img src="https://img.shields.io/badge/⬇%20Intel-.dmg-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Download ego lite for Intel" /></a>
-<a href="https://cdn.ego.app/setup/windows/x64/egoliteSetup-Y7MbxKIuhzFB.exe"><img src="https://img.shields.io/badge/⬇%20Windows-.exe-000000?style=for-the-badge&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMGgxMS4zNzd2MTEuMzcySDB6bTEyLjYyMyAwSDI0djExLjM3MkgxMi42MjN6TTAgMTIuNjIzaDExLjM3N1YyNEgwem0xMi42MjMgMEgyNFYyNEgxMi42MjN6Ii8%2BPC9zdmc%2B" alt="Download ego lite for Windows" /></a>
-
-Нажмите, чтобы скачать, затем откройте файл и установите приложение. В обоих случаях ego lite добавит Skill `ego-browser` — набор инструкций, который агент подхватывает сам — в каталог Skill каждого агента на вашем компьютере.
-
-**1.2 Установите Skill через npx**
-
-Установите только Skill `ego-browser`:
-
-```bash
-npx skills add citrolabs/ego-lite
-```
-
-Когда агент впервые возьмётся за браузерную задачу, он подскажет, как установить приложение ego lite, и проведёт по шагам.
-
-**1.3 Пусть всё настроит агент**
-
-Отправьте это своему агенту:
-
-```
-Настрой ego lite за меня: https://github.com/citrolabs/ego-lite
-
-Прочитай `skills/ego-browser/references/install.md` и выполни шаги, чтобы установить ego lite.
-```
-
-При первом запуске ego lite задаёт один вопрос — переносить ли данные из Chrome. Ответьте «да», и агент унаследует ваши логины, куки, расширения и закладки.
-
-### 2. Попробуйте первую задачу
-
-В CLI вашего агента наберите `/ego-browser`, а через пробел своими словами опишите задачу:
-
-```
-ego-browser, подпишись за меня на @ego_agent в x.com
-```
-
-Агент подхватывает Skill `ego-browser`, открывает страницу в своём Space, считывает Snapshot — текстовый слепок страницы, по которому модель понимает, что на ней есть, — выполняет действия на странице и отчитывается — а ваши собственные вкладки остаются нетронутыми.
-
-Данные о вашей активности в браузере, файлы cookie и всё остальное, что хранит браузер, остаются на вашем устройстве. ego lite сознательно ограничивает сбор данных: только базовая продуктовая телеметрия — например, выбран ли ego lite браузером по умолчанию.
-
-## Что умеет ego lite
-
-| Возможность | Что она даёт |
-|---|---|
-| **Код вместо CLI: сложные задачи быстрее и дешевле по токенам** | Возможности, которые ego lite открывает агенту, обёрнуты в JavaScript-функции, и агент вызывает их напрямую. Агент занимается тем, что умеет лучше всего, — пишет код, собирая многошаговую задачу в один запуск, вместо того чтобы застревать в цикле «вызови две команды, посмотри результат, вызови ещё две». По сравнению с обычным подходом через CLI сложные сценарии завершаются заметно быстрее, доля успешно решённых задач выше, вызовов инструментов на задачу заметно меньше, и каждая задача обходится намного дешевле. |
-| **Отдельный Space для каждого агента** | ego lite выделяет каждому агенту собственный полностью изолированный Space. Вы работаете на переднем плане, агент — в фоне, и вы друг другу не мешаете. В любой момент видно, в каком Space работает агент: хотите — перехватите управление, хотите — остановите агента. |
-| **Многозадачность агентов в Space: параллельные рабочие пространства внутри одного браузера** | В каждом Space — свой ИИ-агент или своя задача, и все работают одновременно. Claude Code обогащает 10 лидов в 10 параллельных Spaces. Codex снимает данные с 5 сайтов конкурентов — ещё в 5 Spaces. Они не конфликтуют и не уводят у вас вкладки. Мышь остаётся там, где вы её оставили. |
-| **Самый качественный Snapshot страницы на рынке** | Благодаря модификации на уровне движка браузера ego lite формирует Snapshot страницы самого высокого качества — то представление, на которое опираются языковые модели, чтобы «видеть» веб-страницу и действовать на ней. Он надёжно справляется со сложными случаями вроде глубоко вложенных iframe — именно там, где другие подходы стабильно ломаются. |
-| **Любой агент управляет браузером через `ego-browser`** | `ego-browser` — связующий слой между любым CLI-агентом (Claude Code, Codex, Cursor или вашим собственным) и ego lite. Он превращает браузер в набор JavaScript-функций, которые выполняются прямо на странице: snapshot, fill, click, wait, navigate, capture. Агент пишет сниппет на JavaScript, который вызывает эти инструменты, а `ego-browser` выполняет его на странице за один проход. |
-| **Накопление опыта: чем больше вы работаете, тем быстрее агент** *(скоро)* | Большая часть времени агента на браузерных задачах уходит на пробы и ошибки. Официальный Skill ego lite превращает каждое успешное действие в готовые инструменты и сценарии, которые можно применять снова, поэтому похожие задачи в будущем выполняются до 5 раз быстрее. |
-
-## ego lite против существующих продуктов
-
-Большинство инструментов умеют автоматизировать браузер. Вопрос в другом: какой браузер достаётся агенту, можете ли вы в это время работать сами, и рассчитан инструмент на вашего агента или на встроенного.
-
-| Функция | ego lite | Расширения браузера<br><sub>Claude/Codex in Chrome</sub> | Встроенные браузеры<br><sub>Встроенный браузер Claude/ChatGPT</sub> | Облачные браузеры<br><sub>Browserbase/Browser Use</sub> | Браузерные CLI<br><sub>playwright-cli/Browser Harness</sub> | ИИ-браузеры<br><sub>Comet/Dia</sub> |
-|---|:---:|:---:|:---:|:---:|:---:|:---:|
-| Работает с любым ИИ-агентом | ✓ | — | — | ✓ | ✓ | — |
-| Использует ваши сеансы в браузере | ✓ | ✓ | — | — | — | ✓ |
-| Меньше CAPTCHA | ✓ | ✓ | — | — | — | ✓ |
-| Работает со всем вашим компьютером | ✓ | — | ✓ | — | ✓ | — |
-| Не перехватывает ваш браузер | ✓ | — | ✓ | ✓ | — | — |
-| Параллельная многозадачность | ✓ | — | — | ✓ | — | — |
-| Выполняет масштабный парсинг | ✓ | — | — | ✓ | ✓ | — |
-| Подходит как основной браузер | ✓ | ✓ | — | — | — | ✓ |
-| Бесплатно | ✓ | — | — | — | ✓ | — |
-| Данные хранятся локально | ✓ | ✓ | ✓ | — | ✓ | — |
-| Многоразовые навыки (скоро) | ✓ | — | — | — | — | — |
-
-## Бенчмарки
-
-Быстрее прогоны, выше успешность, меньше токенов. Мы сравнили ego-browser с четырьмя другими браузерными инструментами для ИИ-агентов на Real-World Bench: 31 сложная задача автоматизации браузера на реальных работающих сайтах. ego-browser лидирует по скорости, успешности и стоимости: с ним ваш агент справляется со сложными веб-задачами на 47–63% быстрее, чем с другими инструментами.
+## Почему нативный CDP/DOM + Agent-OS быстрее «Computer Use»
 
 <div align="center">
 
-<img src="docs/upstream/real-world-bench.jpg" alt="Real-World Bench, 31 tasks: ego-browser vs Browser Harness, playwright-cli, chrome-devtools-cli and agent-browser on turns, rubric average, perfect rate, trajectory efficiency, average duration and average cost" width="100%" />
+<img src="docs/assets/cairn-vs-computer-use.svg" alt="Cairn vs Computer Use & Playwright" width="100%" />
 
 </div>
 
-Все инструменты выполняли один и тот же набор из 31 задачи под управлением одного и того же агента (pi) на одной и той же модели (gpt-5.6-sol, уровень рассуждений max), а оценивал их один и тот же судья по отдельным критериям для каждой задачи. Задача засчитывается как полностью успешная, только если выполнены все требования.
+Скриншотные агенты («Computer Use») тратят **`2 000–8 000 мс`** на каждый шаг на рендеринг пикселей, передачу изображений в LLM и угадывание координат клика. Cairn работает напрямую со структурированным деревом **Accessibility / DOM / Network** и компилирует повторяющиеся сценарии в детерминированные HTTP-плейбуки:
 
-## Документация
+- **На порядки выше скорость**: парсинг Tier-0 за **`1,17–3,62 мс`** (`276–852 стр./с`), стабилизация SPA `Quiescence` за **`82,07 мс`** (`p50`) и воспроизведение плейбука за **`1,34 мс`** (`p50`, ускорение **`88,54x`** на горячем кэше и **`32,58x`** амортизированное на 100 запусках).
+- **Кратная экономия токенов и шагов**: **`87,96%`** экономии токенов за 100 запусков (`59 196` сохранённых токенов, снижение с `673` до `68,96` токенов/запуск). В 6-сценарном бенчмарке Agent-OS (`bench:agent`) число ходов снижается в **`3,67x`** (`33 -> 9`), `tokens_v1` — в **`10,04x`** (`110 045 -> 10 965`), а композитный индекс эффективности достигает **`36,85x`**.
+- **Спекулятивный CoW `fork()` + `HostWriteBarrier`**: клонирует изолированную VM-ветку за **`1,26 мс` `p50`** (`3,098 мс` `p95`), пока `HostWriteBarrier` перехватывает неидемпотентные запросы (`POST`/`PUT`/`PATCH`/`DELETE`), гарантируя **`0` случайных отправок на origin** при откате (`fork_discard`) и воспроизведение с `HttpOnly`-куки при фиксации (`fork_commit`).
+- **Самовосстанавливающиеся причинные плейбуки (`CausalPlaybookStoreV2`)**: автоматически распознаёт `401`/`403`/`410` или дрейф схемы (`schema_drift`) и перезаписывает план (`125,2 мс` при `401` на 51-м запуске; `132,3 мс` при 3 нарушениях схемы), соблюдая хранение `0o700`/`0o600` без открытых секретов.
 
-Туториалы, полный справочник по инструментам и гайды по интеграции — на [lite.ego.app/document/](https://lite.ego.app/document/).
+---
 
-## Сообщество
+## 4-уровневая гибридная архитектура и усиление `v1.3.0`
 
-- [Discord](https://discord.gg/5eGZVvHbTq) — вопросы, помощь с настройкой и обмен готовыми Skill
-- [GitHub Discussions](https://github.com/citrolabs/ego-lite/discussions) — идеи и развёрнутые обсуждения
-- [X/Twitter](https://x.com/ego_agent) — обновления и релизы
+`HybridEngineRouter` направляет каждый переход к самому лёгкому движку и при необходимости повышает уровень с сохранением состояния через `PortableSessionBundle` (`HttpOnly`-куки, `localStorage`/`sessionStorage`, DOM-черновик и манифест `TaintBit`):
 
-## История звёзд
+| Уровень / Движок | ID | Механизм и усиление `v1.3.0` | Когда выбирается |
+| :--- | :--- | :--- | :--- |
+| **Уровень 0** (`FastHttpDomEngine`) | `fast-http` | HTTP/DOM-парсер без Chrome (`1,17–3,62 мс`). Агностическое обнаружение **HTTP-200 Bot / Cookie / Anubis-PoW заглушек** (`interstitial:bot_check`, `interstitial:js_pow_or_cookie_gate`), классифицирующее `codeberg-explore` и `kernel-git` как `waf_or_challenge` без обхода. | Статические страницы, SSR, JSON-LD, документация. |
+| **Уровень 1** (`WorkerSpaEngine`) | `worker-spa` | `child_process.fork` + `node:vm` + `Layout2D` AABB (`p50=4,00 мс`) + `Quiescence` (`p50=82,07 мс`) + CoW `fork()` и `HostWriteBarrier`. Выявляет **пустой DOM после quiescence** и автоматически повышает до Уровня 2 (`0` ложных `empty_dom`). | Гидратируемые SPA, формы, виртуальные списки и спекулятивные ветки. |
+| **Уровень 2 Нативный** (`ChromeCdpEngine` / `RemoteCdpEngine` / `FirefoxBiDiEngine`) | `chrome-cdp`, `remote-cdp`, `firefox-bidi` | Постоянный Linux Chrome через `--remote-debugging-pipe` (без TCP-порта), беззависимый RFC 6455 WebSocket (`remote-cdp`) и `FirefoxBiDiEngine` (Firefox `136+`) с изоляцией `storageKey` (`userContext` + `sourceOrigin`). | WebGL, сложные редакторы, OOPIF, скриншоты, авторизация или эскалация после `empty_dom` (напр. `crates-serde`). |
+| **Уровень 2 IPC** (`ExternalProcEngine`) | `external-proc` | Внешний протокол NDJSON `cairn-ext-v1` через `stdio` или Unix-сокет с очищенным окружением и watchdog. | Изоляция сторонних движков и лицензионный барьер. |
 
-<a href="https://github.com/citrolabs/ego-lite/stargazers">
-<!-- star-history:start -->
-<!-- Generated daily by .github/workflows/star-history.yml and published to the
-     'star-history' branch, because main's ruleset will not take a bot commit. -->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/citrolabs/ego-lite/star-history/star-history-dark.svg">
-  <img alt="Star history" src="https://raw.githubusercontent.com/citrolabs/ego-lite/star-history/star-history-light.svg">
-</picture>
-<!-- star-history:end -->
-</a>
+### Ключевые улучшения `v1.3.0`
 
-## Лицензия
+- **Персистентные базовые линии diff (`DiffBaselineStore`)**: сохраняет базу инкрементальных снимков в `diff-baselines.json` (атомарная запись `0o600`, LRU `64` записи, TTL `24h`, лимит `2 МиБ`) между перезапусками хоста.
+- **Изоляция iframe и OOPIF по `frameId`**: привязывает diff-ключи и отпечатки восстановления (`stale-ref`) к `frameId:backendNodeId`, устраняя коллизии между однопроцессными iframe и OOPIF.
+- **Автосборка `.deb` в CI и 19 проверок `cairn doctor`**: автоматическая публикация `.deb`-пакетов и `SHA256SUMS` на GitHub Releases (`tomato991/cairn-browser`) и расширение `cairn doctor` до **19 проверок**.
 
-Содержимое этого репозитория распространяется по [лицензии MIT](LICENSE). Сам браузер ego lite скачивается отдельно и бесплатно.
+---
+
+## Подтверждённые бенчмарки (`v1.3.0`)
+
+<div align="center">
+
+<img src="docs/assets/cairn-benchmarks-infographic.svg" alt="Cairn v1.3.0 Verified Benchmarks" width="100%" />
+
+</div>
+
+| Набор / Метрика | Измеренный результат (`v1.3.0`) | Условия и детали |
+| :--- | :--- | :--- |
+| **Кривая самовосстанавливающегося плейбука (100 запусков)** | **`32,58x` амортизированно** (`429,1 мс` против `13 980,0 мс`), **`88,54x` горячий кэш** (`1,34 мс` `p50`, `98/100` попаданий), **экономия токенов `87,96%`** | `R1` холодный `149,1 мс` -> `R2-50` `1,49 мс` `p50` -> `R51` самовосстановление `401` (`125,2 мс`) -> `R52-100` `1,26 мс` `p50`; лечение `schema_drift` за `132,3 мс`. |
+| **Live Public-Web Bench (32 реальных сайта)** | **`25/32` PASS онлайн** (`78,1%`, `liveNetworkVerified: true`), **`0` `empty_dom`**, `0` таймаутов | `24` Tier-0 `fast-http`, `1` Tier-2 `remote-cdp` (`crates-serde`), `7` `waf_or_challenge` пропущены без обхода; среднее `811,67 мс` (`p50=656,22 мс`), оценка экономии памяти `4 320 МБ`. |
+| **Agent-OS 6 сценариев (`bench:agent`)** | **В `3,67x` меньше ходов** (`33 -> 9`), **в `10,04x` меньше `tokens_v1`** (`110 045 -> 10 965`), **индекс `36,85x`** | `100,0%` точности извлечения/форм и `3/3` срабатывания защиты от атак. |
+| **Сжатие токенов в снимках** | **`-84,3%`** (`list`), **`-95,4%`** (`table`), **`-98,3%`** (`long`) в режиме `interactive` | Сохраняет интерактивные элементы, отсекая лишний текст. |
+| **CoW `fork()` и плотность контекстов** | `fork()` **`p50=1,26 мс / p95=3,098 мс`**; **`300` изолированных контекстов** по **`73,15 КБ/конт.`** | `+21,43 МБ` RSS сверх `56,2 МБ` базы; корпус `100/100` и `20/20` блокировок Red-Team. |
+
+Методика и скрипты воспроизведения описаны в [package/cairn/scripts/bench/README.md](package/cairn/scripts/bench/README.md).
+
+---
+
+## Реальная установка и использование в Linux
+
+### Системные требования
+
+- **ОС**: Linux `x86_64` (песочница Chrome всегда остаётся включённой).
+- **Node.js**: **`>= 22`** для сборки из исходников и тестов (`.deb`-пакеты содержат встроенный runtime Node 22).
+- **Браузер**: Chrome или Chromium **`140–170`** (опционально `CAIRN_CHROME_BIN`); опционально Firefox `136+` для `FirefoxBiDiEngine`.
+
+### 1. Установка из `.deb`-релиза (`tomato991/cairn-browser`) или из исходников
+
+Скачайте `cairn_1.3.0_amd64.deb` (и при желании `cairn-ego-compat_1.3.0_amd64.deb`) со страницы Releases репозитория `tomato991/cairn-browser`, проверьте `SHA256SUMS` и установите:
+
+```bash
+sudo dpkg -i cairn_1.3.0_amd64.deb
+sudo dpkg -i cairn-ego-compat_1.3.0_amd64.deb   # опциональный shim для ego-browser
+cairn doctor
+```
+
+Или соберите и установите из локального клона репозитория:
+
+```bash
+sh skills/ego-browser/scripts/install-linux.sh
+CAIRN_DEB_VERSION=1.3.0 sh skills/ego-browser/scripts/build-deb.sh
+cairn doctor
+```
+
+`cairn doctor` выполняет **19 проверок** (Node, версия Chrome, headless-проба, дисплей, прокси, права каталога состояния, изоляция профилей, MCP, `DiffBaselineStore` и детектор заглушек).
+
+### 2. Запуск JS-скриптов (`cairn nodejs`) и MCP-сервера (`cairn mcp`)
+
+```bash
+cairn nodejs <<'EOF'
+const task = await taskSpace('demo')
+const page = task.page('p1')
+await page.goto('https://example.com')
+console.log(await page.snapshot({ mode: 'interactive' }))
+await page.click('a')
+EOF
+```
+
+Откройте управляемое окно Chrome (`cairn open https://example.com`) или подключите MCP-клиент (Claude Code, Cursor, Codex) по `stdio` с **17 инструментами** (**8 только для чтения**; настраивается через `CAIRN_MCP_READONLY=1`, `CAIRN_MCP_TOOLS=snapshot,network`, `CAIRN_MCP_DISABLE=1`):
+
+```json
+{ "mcpServers": { "cairn": { "command": "cairn", "args": ["mcp"] } } }
+```
+
+Полная схема MCP описана в [docs/mcp.md](docs/mcp.md), а 6 визуальных тем (`cairn theme <id>`) — в [README.md](README.md).
+
+---
+
+## Безопасность, ноль телеметрии и совместимость
+
+- **Ноль телеметрии и изоляция синтетических профилей**: Cairn **не собирает никаких данных об использовании или телеметрии**, и **никогда не импортирует ваши личные входы или cookie из Chrome** при первом запуске; все профили создаются в изолированных синтетических каталогах (`0o700`/`0o600`).
+- **Политика на стороне хоста (вне промпта)**: загрузки, выгрузки, диалоги и разрешения запрещены по умолчанию; подстановка учётных данных `{{cred:...}}` только на хосте; зашифрованные AES-GCM бандлы (`0600`); журнал аудита JSONL (`0600`); блокировка SSRF и метка `TaintBit` против промпт-инъекций в скрытом тексте.
+- **Жёсткие границы**: без JS-подмены отпечатка браузера, без обхода CAPTCHA и антибот-систем (только `handoff` оператору) и без отключения песочницы Chrome.
+- **Совместимость и происхождение**: основным префиксом переменных является `CAIRN_*` (с совместимым отображением `EGO_*`), сохраняются `globalThis.ego`, 16 helper-функций и формат `role "name" [ref=N]`. Cairn — независимый Linux-проект, производный от `ego-lite` (MIT, © CitroLabs), не аффилированный с CitroLabs и не спонсируемый ими.
+
+[Changelog](CHANGELOG.md) · [Документация MCP](docs/mcp.md) · [Руководство по релизам](docs/release.md) · [Бенчмарки](package/cairn/scripts/bench/README.md) · [Безопасность](SECURITY.md) · [Участие](CONTRIBUTING.md) · [Поддержка](SUPPORT.md) · [Уведомления](NOTICE) · [Лицензия MIT](LICENSE)

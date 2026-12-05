@@ -116,6 +116,7 @@ export type SettleObservation = {
   domNoise: boolean;
   domUnavailable: boolean;
   domTimedOut?: boolean;
+  hydrating?: boolean;
   dialog: boolean;
 };
 
@@ -126,8 +127,11 @@ export function decideSettle(
 ): { settled: boolean; reason: SettleResult["reason"] } | null {
   if (observation.dialog) return { settled: true, reason: "dialog" };
   const elapsed = observation.now - observation.startedAt;
+  const awaitingHydration =
+    observation.hydrating === true && elapsed < Math.min(450, settings.maxMs);
   if (
     elapsed >= 100 &&
+    !awaitingHydration &&
     !observation.networkActiveSinceStart &&
     !observation.domUnavailable &&
     observation.inflight === 0 &&
@@ -140,7 +144,12 @@ export function decideSettle(
     : observation.domUnavailable ||
       observation.domNoise ||
       observation.domQuietMs >= settings.quietMs;
-  if (elapsed >= 100 && observation.inflight === 0 && domQuiet) {
+  if (
+    elapsed >= 100 &&
+    !awaitingHydration &&
+    observation.inflight === 0 &&
+    domQuiet
+  ) {
     if (observation.navigationChanged)
       return { settled: true, reason: "navigation" };
     return { settled: true, reason: "quiet" };
@@ -185,12 +194,40 @@ const armScript = `(() => {
       window[key] = state;
     }
   }
+  const selector = "a,button,input,select,textarea,[role='button'],[role='textbox'],[role='combobox']";
+  const hasInteractiveIn = (node) => {
+    if (!node || typeof node.querySelector !== "function") return false;
+    if (node.querySelector(selector)) return true;
+    const stack = [node];
+    while (stack.length > 0) {
+      const cur = stack.pop();
+      const all = typeof cur.querySelectorAll === "function" ? cur.querySelectorAll("*") : [];
+      for (let i = 0; i < all.length; i += 1) {
+        const sr = all[i].shadowRoot;
+        if (sr) {
+          if (sr.querySelector(selector)) return true;
+          stack.push(sr);
+        }
+      }
+    }
+    return false;
+  };
+  const root = document.documentElement || document.body;
+  const interactive = hasInteractiveIn(root);
+  const textLen =
+    document.body && document.body.innerText
+      ? document.body.innerText.trim().length
+      : 0;
+  const busy = !!document.querySelector('[aria-busy="true"],[data-loading="true"]');
+  const hasScripts = !!(document.scripts && document.scripts.length > 0);
+  const hydrating = busy || (!interactive && textLen < 160 && hasScripts);
   return {
     mutations: state.mutations,
     batches: state.batches,
     last: state.last,
     now: performance.now(),
     unavailable: !!state.unavailable,
+    hydrating,
   };
 })()`;
 
@@ -201,6 +238,7 @@ export type DomSample = {
   now: number;
   unavailable: boolean;
   timedOut?: boolean;
+  hydrating?: boolean;
 };
 export type SettleServices = {
   cdp(
@@ -254,6 +292,7 @@ async function readDom(
       last: Number(value.last) || 0,
       now: Number(value.now) || 0,
       unavailable: value.unavailable === true,
+      hydrating: value.hydrating === true,
     };
   } catch {
     return { ...fallback, timedOut: false };
@@ -416,6 +455,7 @@ export async function settlePage(
         domNoise,
         domUnavailable: domFailures >= 2,
         domTimedOut: dom.timedOut === true,
+        hydrating: dom.hydrating === true,
         dialog: snapshot.pendingDialog,
       },
       settings,

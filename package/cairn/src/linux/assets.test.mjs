@@ -380,3 +380,72 @@ test("version lockstep across manifests, CAIRN_VERSION, and bundled home.html", 
     new RegExp(`Cairn ${escaped} &middot; Shared Context &middot; Local-only`),
   );
 });
+
+test("docs/assets SVGs stay version-locked with zero stale telemetry, CDNs, or emojis", async () => {
+  const docsAssets = join(pkgRoot, "..", "..", "docs", "assets");
+  const escaped = CAIRN_VERSION.replaceAll(".", "\\.");
+  const diagramContracts = {
+    "cairn-hero-architecture.svg": [
+      /runDistilledOrHeal\(\)/,
+      /DiffBaselineStore/,
+      /frameId:backendNodeId/,
+      /25\/32/,
+      /32\.58x/,
+      /87\.96%/,
+    ],
+    "cairn-agent-os-self-healing.svg": [
+      /24h TTL/,
+      /25\/32 PASS/,
+      /Zero-Plaintext Atomic Store Gate/,
+    ],
+    "cairn-benchmarks-infographic.svg": [
+      /1\.26 ms \/ 73 KB/,
+      />R51</,
+      /\+schema_drift probe: 132\.3ms/,
+    ],
+    "cairn-themes-and-security.svg": [
+      /Control Menu/,
+      /HostWriteBarrier/,
+      /Linux PSS Quota/,
+      /diff-baselines\.json/,
+      /_NET_WM_ICON/,
+    ],
+    "cairn-vs-computer-use.svg": [
+      /Computer Use/,
+      /Raw Playwright/,
+      /1\.34 ms p50/,
+      /HostWriteBarrier/,
+    ],
+  };
+
+  for (const [file, requiredPatterns] of Object.entries(diagramContracts)) {
+    const svg = await readFile(join(docsAssets, file), "utf8");
+    assert.match(svg, /^<svg\b[^>]*>[\s\S]*<\/svg>\s*$/, file);
+    assert.match(svg, new RegExp(`v${escaped}`), `${file} version`);
+    assert.doesNotMatch(svg, /v1\.2\.0/, `${file} stale v1.2.0`);
+    assert.doesNotMatch(svg, /27\/32/, `${file} stale 27/32`);
+    assert.doesNotMatch(
+      svg,
+      /<(?:script|link|img)[^>]+(?:src|href)=["']https?:\/\//i,
+      `${file} external CDN tag`,
+    );
+    assert.doesNotMatch(
+      svg,
+      /\bhref=["']https?:\/\//i,
+      `${file} external href`,
+    );
+    assert.doesNotMatch(
+      svg,
+      /url\(\s*["']?https?:\/\//i,
+      `${file} external css url`,
+    );
+    assert.doesNotMatch(
+      svg,
+      /\p{Extended_Pictographic}/u,
+      `${file} unicode emoji`,
+    );
+    for (const pattern of requiredPatterns) {
+      assert.match(svg, pattern, `${file} missing ${pattern}`);
+    }
+  }
+});

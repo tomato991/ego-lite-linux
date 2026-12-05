@@ -858,6 +858,7 @@ async function waitForNavigationCommit(
   // passed its DOMContentLoaded and load boundaries.
   if (!navigation.loaderId) return;
 
+  let pollAttempt = 0;
   while (services.now() <= deadline) {
     const remaining = navigationTimeRemaining(
       services,
@@ -885,7 +886,16 @@ async function waitForNavigationCommit(
     }
     const waitMs = deadline - services.now();
     if (waitMs <= 0) break;
-    await services.sleep(Math.min(50, waitMs));
+    const pollStep =
+      pollAttempt === 0
+        ? 10
+        : pollAttempt === 1
+          ? 20
+          : pollAttempt === 2
+            ? 35
+            : 50;
+    pollAttempt += 1;
+    await services.sleep(Math.min(pollStep, waitMs));
   }
   throw navigationTimeout(timeoutMs, waitUntil);
 }
@@ -1036,6 +1046,7 @@ async function waitForDocumentReadyState(
         })()`
       : "document.readyState";
   const deadline = services.now() + timeoutMs;
+  let pollAttempt = 0;
   while (services.now() < deadline) {
     const remaining = Math.max(1, deadline - services.now());
     let response;
@@ -1064,7 +1075,18 @@ async function waitForDocumentReadyState(
       return;
     const waitMs = deadline - services.now();
     if (waitMs <= 0) break;
-    await services.sleep(Math.min(100, waitMs));
+    const pollStep =
+      pollAttempt === 0
+        ? 10
+        : pollAttempt === 1
+          ? 20
+          : pollAttempt === 2
+            ? 40
+            : pollAttempt === 3
+              ? 80
+              : 100;
+    pollAttempt += 1;
+    await services.sleep(Math.min(pollStep, waitMs));
   }
   throw new Error(
     `page.waitForLoadState(${state}) timed out after ${timeoutMs}ms`,

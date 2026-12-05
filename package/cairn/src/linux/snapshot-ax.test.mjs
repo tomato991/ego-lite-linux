@@ -1328,3 +1328,63 @@ test("interactive and text modes keep the OOPIF owner chain", async () => {
     assert.equal(button.frameId, "F1", mode);
   }
 });
+
+test("renderTree surfaces live control values, masks passwords, and keeps boolean states compact", async () => {
+  const tree = [
+    {
+      nodeId: "root",
+      backendDOMNodeId: 1,
+      role: { value: "RootWebArea" },
+      name: { value: "Form Demo" },
+      childIds: ["code", "pwd", "agree", "btn"],
+    },
+    {
+      nodeId: "code",
+      backendDOMNodeId: 2,
+      role: { value: "textbox" },
+      name: { value: "Project Code" },
+      value: { value: "CAIRN-PRJ-1" },
+    },
+    {
+      nodeId: "pwd",
+      backendDOMNodeId: 3,
+      role: { value: "textbox" },
+      name: { value: "Admin Password" },
+      value: { value: "s3cr3t-pass" },
+    },
+    {
+      nodeId: "agree",
+      backendDOMNodeId: 4,
+      role: { value: "checkbox" },
+      name: { value: "Confirm" },
+      properties: [{ name: "checked", value: { value: true } }],
+    },
+    {
+      nodeId: "btn",
+      backendDOMNodeId: 5,
+      role: { value: "button" },
+      name: { value: "Next" },
+      properties: [{ name: "disabled", value: { value: true } }],
+    },
+  ];
+  const snapshot = new LinuxSnapshot(async (method) => {
+    if (method === "Accessibility.getFullAXTree") return { nodes: tree };
+    return {};
+  });
+  for (const mode of ["full", "interactive"]) {
+    const res = await snapshot.snapshot({ mode, scope: "full_page" });
+    assert.match(
+      res.content,
+      /textbox "Project Code" value="CAIRN-PRJ-1" \[ref=2\]/,
+      mode,
+    );
+    assert.match(
+      res.content,
+      /textbox "Admin Password" value="\*\*\*" \[ref=3\]/,
+      mode,
+    );
+    assert.doesNotMatch(res.content, /s3cr3t-pass/, mode);
+    assert.match(res.content, /checkbox "Confirm" \[checked\] \[ref=4\]/, mode);
+    assert.match(res.content, /button "Next" \[disabled\] \[ref=5\]/, mode);
+  }
+});

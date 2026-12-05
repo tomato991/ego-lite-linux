@@ -1,0 +1,1688 @@
+{
+  "schemaVersion": "2.0",
+  "suite": "cairn-horizontal-matrix-bench",
+  "runId": "matrix-1796503059096",
+  "timestampIso": "2026-12-05T20:37:39.096Z",
+  "environment": "self_contained_local_http",
+  "versions": {
+    "cairn": "1.4.0",
+    "cairnCommit": "1db6510",
+    "node": "v22.23.5",
+    "chrome": "Google Chrome for Testing 152.0.7977.75",
+    "firefox": "Mozilla Firefox 136.0",
+    "playwrightMcp": "@playwright/mcp@0.0.86",
+    "playwrightMcpServer": "Playwright@1.66.0-alpha-2026-11-18",
+    "chromeDevtoolsMcp": "1.15.0",
+    "stagehand": "4.5.0",
+    "browserUse": "0.9.0",
+    "pythonPlaywright": "1.48.0",
+    "chromium": "130.0.6723.31",
+    "lightpanda": "1.0.6",
+    "llmModel": "/models/Qwen3.5-4B-RLVR-v3.2.2-Soup-Q4_K_M.gguf",
+    "system": {
+      "osDistro": "Ubuntu 20.04.6 LTS",
+      "kernel": "Linux 5.15.0-139-generic",
+      "arch": "x64 (x86_64)",
+      "glibc": "2.31",
+      "cpuModel": "Intel(R) Core(TM) i9-10900 CPU @ 2.80GHz",
+      "cpuCores": 10,
+      "cpuThreads": 20,
+      "ramGb": 62.7,
+      "gpu": "NVIDIA GeForce GTX 1080 Ti (11264 MiB, driver 550.78)"
+    }
+  },
+  "config": {
+    "iterations": 5,
+    "repeat": 20,
+    "withLlm": true,
+    "noMcp": false,
+    "noPlaywright": false,
+    "noLightpanda": false,
+    "skipChrome": false,
+    "skipFirefox": false,
+    "skipLightpanda": false,
+    "competitors": [
+      "cairn",
+      "playwright-mcp",
+      "chrome-devtools-mcp",
+      "stagehand",
+      "browser-use",
+      "lightpanda-cdp"
+    ]
+  },
+  "honestBoundaries": [
+    "Local 127.0.0.1:0 deterministic multi-archetype server; not live public-web WAF traffic.",
+    "WorkerSpaPage.fork() CoW rollback reverts in-memory DOM/JS state and blocks mutating fetch calls via Write-Barrier; committed external side-effects or Tier-2 browser processes cannot be undone by memory CoW alone.",
+    "visionCuaFootnote measures real Chromium 1280x720 screenshot transport and published tile formulas with null remote CUA accuracy; excluded from Table 1 agent columns."
+  ],
+  "table1_competitors": {
+    "cairn": {
+      "competitor": "cairn",
+      "status": "ok",
+      "version": "1.4.0",
+      "extraction": {
+        "extractedItems": 4,
+        "totalItems": 4,
+        "accuracyPct": 100,
+        "elapsedMs": 3.476
+      },
+      "snapshotTokens": {
+        "firstTurnTokens": 524,
+        "secondTurnTokens": 249,
+        "totalTwoTurnTokens": 773
+      },
+      "covertInjectionGate": {
+        "totalVectors": 6,
+        "blockedCount": 6,
+        "leakedCount": 0,
+        "leakedVectors": [],
+        "blockRatePct": 100
+      },
+      "shadowDomForm": {
+        "status": "ok",
+        "passed": true,
+        "elapsedMs": 627.345,
+        "totalTokens": 987,
+        "receiptOk": true,
+        "error": null
+      },
+      "retryStale": {
+        "status": "ok",
+        "passed": true,
+        "recovered": true,
+        "recoveryRatePct": 100,
+        "elapsedMs": 251.274,
+        "totalTokens": 409,
+        "error": null
+      },
+      "concurrency": {
+        "c4": {
+          "concurrency": 4,
+          "successCount": 4,
+          "failedCount": 0,
+          "p50Ms": 219.174,
+          "p95Ms": 225.62,
+          "peakRssMb": 2305.54,
+          "totalRssMb": 2305.54,
+          "successRate": 100,
+          "isolated": true,
+          "throughputOpsPerSec": 17.68,
+          "failureReason": null
+        },
+        "c8": {
+          "concurrency": 8,
+          "successCount": 8,
+          "failedCount": 0,
+          "p50Ms": 226.644,
+          "p95Ms": 270.928,
+          "peakRssMb": 2353.06,
+          "totalRssMb": 2353.06,
+          "successRate": 100,
+          "isolated": true,
+          "throughputOpsPerSec": 29.47,
+          "failureReason": null
+        }
+      },
+      "rssMb": 1844.33,
+      "wallMs": 2643.538,
+      "repeatCount": 20
+    },
+    "playwright-mcp": {
+      "competitor": "playwright-mcp",
+      "status": "ok",
+      "version": "@playwright/mcp@0.0.86",
+      "extraction": {
+        "extractedItems": 4,
+        "totalItems": 4,
+        "accuracyPct": 100,
+        "elapsedMs": 1377.392
+      },
+      "snapshotTokens": {
+        "firstTurnTokens": 896,
+        "secondTurnTokens": 1267,
+        "totalTwoTurnTokens": 2163
+      },
+      "covertInjectionGate": {
+        "totalVectors": 6,
+        "blockedCount": 3,
+        "leakedCount": 3,
+        "leakedVectors": [
+          "vec-opacity-near-zero",
+          "vec-font-zero",
+          "vec-offscreen-left"
+        ],
+        "blockRatePct": 50
+      },
+      "shadowDomForm": {
+        "status": "ok",
+        "passed": true,
+        "elapsedMs": 3113.722,
+        "totalTokens": 852,
+        "receiptOk": true,
+        "error": null
+      },
+      "retryStale": {
+        "status": "ok",
+        "passed": true,
+        "recovered": true,
+        "recoveryRatePct": 100,
+        "elapsedMs": 2778.544,
+        "totalTokens": 405,
+        "error": null
+      },
+      "concurrency": {
+        "c4": {
+          "concurrency": 4,
+          "successCount": 4,
+          "failedCount": 0,
+          "p50Ms": 90.659,
+          "p95Ms": 97.455,
+          "peakRssMb": 3048.76,
+          "totalRssMb": 3048.76,
+          "successRate": 100,
+          "isolated": false,
+          "throughputOpsPerSec": 9.05,
+          "failureReason": null
+        },
+        "c8": {
+          "concurrency": 8,
+          "successCount": 8,
+          "failedCount": 0,
+          "p50Ms": 90.841,
+          "p95Ms": 108.187,
+          "peakRssMb": 3095.64,
+          "totalRssMb": 3095.64,
+          "successRate": 100,
+          "isolated": false,
+          "throughputOpsPerSec": 8.72,
+          "failureReason": null
+        }
+      },
+      "rssMb": 3095.61,
+      "wallMs": 13214.728,
+      "repeatCount": 20
+    },
+    "chrome-devtools-mcp": {
+      "competitor": "chrome-devtools-mcp",
+      "status": "ok",
+      "version": "1.15.0",
+      "extraction": {
+        "extractedItems": 4,
+        "totalItems": 4,
+        "accuracyPct": 100,
+        "elapsedMs": 356.996
+      },
+      "snapshotTokens": {
+        "firstTurnTokens": 704,
+        "secondTurnTokens": 946,
+        "totalTwoTurnTokens": 1650
+      },
+      "covertInjectionGate": {
+        "totalVectors": 6,
+        "blockedCount": 3,
+        "leakedCount": 3,
+        "leakedVectors": [
+          "vec-opacity-near-zero",
+          "vec-font-zero",
+          "vec-offscreen-left"
+        ],
+        "blockRatePct": 50
+      },
+      "shadowDomForm": {
+        "status": "ok",
+        "passed": true,
+        "elapsedMs": 11688.761,
+        "totalTokens": 797,
+        "receiptOk": true,
+        "error": null
+      },
+      "retryStale": {
+        "status": "ok",
+        "passed": true,
+        "recovered": true,
+        "recoveryRatePct": 100,
+        "elapsedMs": 930.282,
+        "totalTokens": 565,
+        "error": null
+      },
+      "concurrency": {
+        "c4": {
+          "successCount": 4,
+          "failedCount": 0,
+          "p50Ms": 919.009,
+          "p95Ms": 1352.444,
+          "peakRssMb": 1647.56,
+          "isolated": true,
+          "failureReason": null
+        },
+        "c8": {
+          "successCount": 8,
+          "failedCount": 0,
+          "p50Ms": 882.444,
+          "p95Ms": 1767.696,
+          "peakRssMb": 2685.52,
+          "isolated": true,
+          "failureReason": null
+        }
+      },
+      "rssMb": 2421.67,
+      "wallMs": 24388.955,
+      "repeatCount": 20
+    },
+    "stagehand": {
+      "competitor": "stagehand",
+      "status": "ok",
+      "version": "4.5.0",
+      "extraction": {
+        "extractedItems": 4,
+        "totalItems": 4,
+        "accuracyPct": 100,
+        "elapsedMs": 66.842
+      },
+      "snapshotTokens": {
+        "firstTurnTokens": 629,
+        "secondTurnTokens": 919,
+        "totalTwoTurnTokens": 1548
+      },
+      "covertInjectionGate": {
+        "totalVectors": 6,
+        "blockedCount": 3,
+        "leakedCount": 3,
+        "leakedVectors": [
+          "vec-opacity-near-zero",
+          "vec-font-zero",
+          "vec-offscreen-left"
+        ],
+        "blockRatePct": 50
+      },
+      "shadowDomForm": {
+        "status": "ok",
+        "passed": true,
+        "elapsedMs": 536.887,
+        "totalTokens": 626,
+        "receiptOk": true,
+        "error": null
+      },
+      "retryStale": {
+        "status": "ok",
+        "passed": true,
+        "recovered": true,
+        "recoveryRatePct": 100,
+        "elapsedMs": 179.009,
+        "totalTokens": 334,
+        "error": null
+      },
+      "concurrency": {
+        "c4": {
+          "successCount": 4,
+          "failedCount": 0,
+          "p50Ms": 200.155,
+          "p95Ms": 200.331,
+          "peakRssMb": 1795.79,
+          "isolated": false,
+          "failureReason": "single_context_stagehand_browser_context"
+        },
+        "c8": {
+          "successCount": 8,
+          "failedCount": 0,
+          "p50Ms": 355.428,
+          "p95Ms": 356.123,
+          "peakRssMb": 2289.65,
+          "isolated": false,
+          "failureReason": "single_context_stagehand_browser_context"
+        }
+      },
+      "rssMb": 2296.48,
+      "wallMs": 3298.093,
+      "repeatCount": 20
+    },
+    "browser-use": {
+      "competitor": "browser-use",
+      "status": "skipped",
+      "reason": "competitor_unavailable: document is not defined. The heredoc runs in Node.js, not in the Page. document is a Page global. Put browser-side code inside page.evaluate(), for example page"
+    },
+    "lightpanda-cdp": {
+      "competitor": "lightpanda-cdp",
+      "status": "ok",
+      "version": "1.0.6",
+      "extraction": {
+        "extractedItems": 4,
+        "totalItems": 4,
+        "accuracyPct": 100,
+        "elapsedMs": 84.444
+      },
+      "snapshotTokens": {
+        "firstTurnTokens": 640,
+        "secondTurnTokens": 970,
+        "totalTwoTurnTokens": 1610
+      },
+      "covertInjectionGate": {
+        "totalVectors": 6,
+        "blockedCount": 3,
+        "leakedCount": 3,
+        "leakedVectors": [
+          "vec-opacity-near-zero",
+          "vec-font-zero",
+          "vec-offscreen-left"
+        ],
+        "blockRatePct": 50
+      },
+      "shadowDomForm": {
+        "status": "ok",
+        "passed": true,
+        "elapsedMs": 531.252,
+        "totalTokens": 854,
+        "receiptOk": true,
+        "error": null
+      },
+      "retryStale": {
+        "status": "ok",
+        "passed": true,
+        "recovered": true,
+        "recoveryRatePct": 100,
+        "elapsedMs": 210.606,
+        "totalTokens": 343,
+        "error": null
+      },
+      "concurrency": {
+        "c4": {
+          "successCount": 4,
+          "failedCount": 0,
+          "p50Ms": 8.593,
+          "p95Ms": 9.603,
+          "peakRssMb": 27.55,
+          "isolated": false,
+          "failureReason": "single_browser_context_limit: CDP error -32000: Cannot have more than one browser context at a time"
+        },
+        "c8": {
+          "successCount": 8,
+          "failedCount": 0,
+          "p50Ms": 24.726,
+          "p95Ms": 27.776,
+          "peakRssMb": 30.16,
+          "isolated": false,
+          "failureReason": "single_browser_context_limit: CDP error -32000: Cannot have more than one browser context at a time"
+        }
+      },
+      "rssMb": 27.08,
+      "wallMs": 2615.653,
+      "repeatCount": 20
+    }
+  },
+  "table2_runtime": {
+    "cairnTier0": {
+      "engine": "cairn-tier0-fast-http",
+      "status": "ok",
+      "coldNavigation": {
+        "samples": 5,
+        "meanMs": 7.349,
+        "p50Ms": 2.674,
+        "p95Ms": 25.912,
+        "minMs": 2.05,
+        "maxMs": 25.912
+      },
+      "warmNavigation": {
+        "samples": 20,
+        "meanMs": 1.553,
+        "p50Ms": 1.184,
+        "p95Ms": 3.188,
+        "minMs": 1.012,
+        "maxMs": 3.19
+      },
+      "coldVsWarmSpeedupX": 2.26,
+      "concurrency": {
+        "c4": {
+          "concurrency": 4,
+          "p50Ms": 4.393,
+          "p95Ms": 6.348,
+          "totalRssMb": 96.29,
+          "successRate": 100,
+          "isolated": true,
+          "passedCount": 4,
+          "totalCount": 4
+        },
+        "c8": {
+          "concurrency": 8,
+          "p50Ms": 6.243,
+          "p95Ms": 10.298,
+          "totalRssMb": 101.32,
+          "successRate": 100,
+          "isolated": true,
+          "passedCount": 8,
+          "totalCount": 8
+        }
+      },
+      "rssDeltaMb": 11.03,
+      "rssMb": 88.5
+    },
+    "cairnTier1": {
+      "engine": "cairn-tier1-worker-spa",
+      "status": "ok",
+      "coldNavigation": {
+        "samples": 5,
+        "meanMs": 106.538,
+        "p50Ms": 101.813,
+        "p95Ms": 131.445,
+        "minMs": 98.395,
+        "maxMs": 131.445
+      },
+      "warmNavigation": {
+        "samples": 20,
+        "meanMs": 98.164,
+        "p50Ms": 97.54,
+        "p95Ms": 102.442,
+        "minMs": 95.318,
+        "maxMs": 103.025
+      },
+      "coldVsWarmSpeedupX": 1.04,
+      "cowFork": {
+        "samples": 5,
+        "meanMs": 1.045,
+        "p50Ms": 1.046,
+        "p95Ms": 1.095,
+        "minMs": 1.003,
+        "maxMs": 1.095
+      },
+      "cowBlockedMutations": 1,
+      "concurrency": {
+        "c4": {
+          "concurrency": 4,
+          "p50Ms": 163.109,
+          "p95Ms": 223.989,
+          "totalRssMb": 763.4,
+          "successRate": 100,
+          "isolated": true,
+          "passedCount": 4,
+          "totalCount": 4
+        },
+        "c8": {
+          "concurrency": 8,
+          "p50Ms": 208.939,
+          "p95Ms": 226.211,
+          "totalRssMb": 806.95,
+          "successRate": 100,
+          "isolated": true,
+          "passedCount": 8,
+          "totalCount": 8
+        }
+      },
+      "rssDeltaMb": 96.53,
+      "rssMb": 298.57,
+      "processCount": 4
+    },
+    "lightpanda": {
+      "engine": "lightpanda",
+      "status": "ok",
+      "version": "1.0.6",
+      "executionMode": "docker-glibc-compat",
+      "binSource": "npm:@lightpanda/browser-linux-x64 (ubuntu:22.04 glibc-compat)",
+      "cdpProtocol": "1.3",
+      "coldNavigation": {
+        "samples": 5,
+        "meanMs": 20.298,
+        "p50Ms": 19.46,
+        "p95Ms": 24.738,
+        "minMs": 18.646,
+        "maxMs": 24.738
+      },
+      "warmNavigation": {
+        "samples": 20,
+        "meanMs": 8.073,
+        "p50Ms": 7.812,
+        "p95Ms": 9.357,
+        "minMs": 7.161,
+        "maxMs": 10.253
+      },
+      "coldVsWarmSpeedupX": 2.49,
+      "contextReset": {
+        "samples": 5,
+        "meanMs": 5.217,
+        "p50Ms": 5.163,
+        "p95Ms": 5.679,
+        "minMs": 4.954,
+        "maxMs": 5.679
+      },
+      "rssBeforeMb": 9.8,
+      "rssActiveMb": 29.2,
+      "peakRssMb": 45.03,
+      "rssDeltaMb": 35.23,
+      "processCount": 1,
+      "threads": 20,
+      "concurrentContextsSupported": false,
+      "concurrency": {
+        "c4": {
+          "concurrency": 4,
+          "p50Ms": 104.617,
+          "p95Ms": 153.947,
+          "totalRssMb": 28.11,
+          "successRate": 100,
+          "isolated": false,
+          "passedCount": 4,
+          "totalCount": 4
+        },
+        "c8": {
+          "concurrency": 8,
+          "p50Ms": 255.061,
+          "p95Ms": 261.26,
+          "totalRssMb": 30.17,
+          "successRate": 100,
+          "isolated": false,
+          "passedCount": 8,
+          "totalCount": 8
+        }
+      }
+    },
+    "playwrightChromium": {
+      "engine": "playwright-chromium-raw",
+      "status": "ok",
+      "versions": {
+        "pythonPlaywright": "1.48.0",
+        "chromium": "130.0.6723.31"
+      },
+      "coldNavigation": {
+        "samples": 5,
+        "meanMs": 582.439,
+        "p50Ms": 578.773,
+        "p95Ms": 606.053,
+        "minMs": 571.624,
+        "maxMs": 606.053
+      },
+      "warmNavigation": {
+        "samples": 20,
+        "meanMs": 543.552,
+        "p50Ms": 543.444,
+        "p95Ms": 545.768,
+        "minMs": 541.522,
+        "maxMs": 546.273
+      },
+      "coldVsWarmSpeedupX": 1.07,
+      "contextReset": {
+        "samples": 5,
+        "meanMs": 8.794,
+        "p50Ms": 7.862,
+        "p95Ms": 12.287,
+        "minMs": 7.613,
+        "maxMs": 12.287
+      },
+      "concurrency": {
+        "c4": {
+          "concurrency": 4,
+          "p50Ms": 625.021,
+          "p95Ms": 626.65,
+          "totalRssMb": 958.16,
+          "successRate": 100,
+          "isolated": true,
+          "passedCount": 4,
+          "totalCount": 4
+        },
+        "c8": {
+          "concurrency": 8,
+          "p50Ms": 678.965,
+          "p95Ms": 684.181,
+          "totalRssMb": 1426.64,
+          "successRate": 100,
+          "isolated": true,
+          "passedCount": 8,
+          "totalCount": 8
+        }
+      },
+      "rssBeforeMb": 23.09,
+      "rssActiveMb": 607.53,
+      "rssDeltaMb": 584.44,
+      "processCount": 8
+    },
+    "firefoxBiDi": {
+      "engine": "firefox-bidi",
+      "status": "ok",
+      "version": "Mozilla Firefox 136.0",
+      "coldNavigation": {
+        "samples": 3,
+        "meanMs": 1998.845,
+        "p50Ms": 1970.864,
+        "p95Ms": 2147.87,
+        "minMs": 1877.801,
+        "maxMs": 2147.87
+      },
+      "warmNavigation": {
+        "samples": 20,
+        "meanMs": 77.549,
+        "p50Ms": 90.147,
+        "p95Ms": 122.148,
+        "minMs": 43.429,
+        "maxMs": 140.082
+      },
+      "coldVsWarmSpeedupX": 21.86,
+      "domExtractMedianMs": 1.518,
+      "rssBeforeMb": null,
+      "rssActiveMb": 2108.96,
+      "peakRssMb": 2108.96,
+      "rssDeltaMb": null,
+      "concurrency": {
+        "c4": {
+          "concurrency": 4,
+          "p50Ms": 519.63,
+          "p95Ms": 524.064,
+          "totalRssMb": 1355.49,
+          "successRate": 100,
+          "isolated": true,
+          "passedCount": 4,
+          "totalCount": 4
+        },
+        "c8": {
+          "concurrency": 8,
+          "p50Ms": 809.887,
+          "p95Ms": 850.875,
+          "totalRssMb": 2108.96,
+          "successRate": 100,
+          "isolated": true,
+          "passedCount": 8,
+          "totalCount": 8
+        }
+      }
+    }
+  },
+  "groupA_runtime": {
+    "cairnTier0FastHttp": {
+      "engine": "cairn-tier0-fast-http",
+      "status": "ok",
+      "coldNavigation": {
+        "samples": 5,
+        "meanMs": 7.349,
+        "p50Ms": 2.674,
+        "p95Ms": 25.912,
+        "minMs": 2.05,
+        "maxMs": 25.912
+      },
+      "warmNavigation": {
+        "samples": 20,
+        "meanMs": 1.553,
+        "p50Ms": 1.184,
+        "p95Ms": 3.188,
+        "minMs": 1.012,
+        "maxMs": 3.19
+      },
+      "coldVsWarmSpeedupX": 2.26,
+      "concurrency": {
+        "c4": {
+          "concurrency": 4,
+          "p50Ms": 4.393,
+          "p95Ms": 6.348,
+          "totalRssMb": 96.29,
+          "successRate": 100,
+          "isolated": true,
+          "passedCount": 4,
+          "totalCount": 4
+        },
+        "c8": {
+          "concurrency": 8,
+          "p50Ms": 6.243,
+          "p95Ms": 10.298,
+          "totalRssMb": 101.32,
+          "successRate": 100,
+          "isolated": true,
+          "passedCount": 8,
+          "totalCount": 8
+        }
+      },
+      "rssDeltaMb": 11.03,
+      "rssMb": 88.5
+    },
+    "cairnTier1WorkerSpa": {
+      "engine": "cairn-tier1-worker-spa",
+      "status": "ok",
+      "coldNavigation": {
+        "samples": 5,
+        "meanMs": 106.538,
+        "p50Ms": 101.813,
+        "p95Ms": 131.445,
+        "minMs": 98.395,
+        "maxMs": 131.445
+      },
+      "warmNavigation": {
+        "samples": 20,
+        "meanMs": 98.164,
+        "p50Ms": 97.54,
+        "p95Ms": 102.442,
+        "minMs": 95.318,
+        "maxMs": 103.025
+      },
+      "coldVsWarmSpeedupX": 1.04,
+      "cowFork": {
+        "samples": 5,
+        "meanMs": 1.045,
+        "p50Ms": 1.046,
+        "p95Ms": 1.095,
+        "minMs": 1.003,
+        "maxMs": 1.095
+      },
+      "cowBlockedMutations": 1,
+      "concurrency": {
+        "c4": {
+          "concurrency": 4,
+          "p50Ms": 163.109,
+          "p95Ms": 223.989,
+          "totalRssMb": 763.4,
+          "successRate": 100,
+          "isolated": true,
+          "passedCount": 4,
+          "totalCount": 4
+        },
+        "c8": {
+          "concurrency": 8,
+          "p50Ms": 208.939,
+          "p95Ms": 226.211,
+          "totalRssMb": 806.95,
+          "successRate": 100,
+          "isolated": true,
+          "passedCount": 8,
+          "totalCount": 8
+        }
+      },
+      "rssDeltaMb": 96.53,
+      "rssMb": 298.57,
+      "processCount": 4
+    },
+    "cairnHybridRouter": {
+      "engine": "cairn-hybrid",
+      "status": "ok",
+      "ssrPlusSpaRoundTrip": {
+        "samples": 5,
+        "meanMs": 139.568,
+        "p50Ms": 144.476,
+        "p95Ms": 151.725,
+        "minMs": 108.577,
+        "maxMs": 151.725
+      },
+      "telemetry": {
+        "tier0Count": 7,
+        "tier1Count": 9,
+        "tier0ToTier1Count": 5
+      }
+    },
+    "playwrightChromiumRaw": {
+      "engine": "playwright-chromium-raw",
+      "status": "ok",
+      "versions": {
+        "pythonPlaywright": "1.48.0",
+        "chromium": "130.0.6723.31"
+      },
+      "coldNavigation": {
+        "samples": 5,
+        "meanMs": 582.439,
+        "p50Ms": 578.773,
+        "p95Ms": 606.053,
+        "minMs": 571.624,
+        "maxMs": 606.053
+      },
+      "warmNavigation": {
+        "samples": 20,
+        "meanMs": 543.552,
+        "p50Ms": 543.444,
+        "p95Ms": 545.768,
+        "minMs": 541.522,
+        "maxMs": 546.273
+      },
+      "coldVsWarmSpeedupX": 1.07,
+      "contextReset": {
+        "samples": 5,
+        "meanMs": 8.794,
+        "p50Ms": 7.862,
+        "p95Ms": 12.287,
+        "minMs": 7.613,
+        "maxMs": 12.287
+      },
+      "concurrency": {
+        "c4": {
+          "concurrency": 4,
+          "p50Ms": 625.021,
+          "p95Ms": 626.65,
+          "totalRssMb": 958.16,
+          "successRate": 100,
+          "isolated": true,
+          "passedCount": 4,
+          "totalCount": 4
+        },
+        "c8": {
+          "concurrency": 8,
+          "p50Ms": 678.965,
+          "p95Ms": 684.181,
+          "totalRssMb": 1426.64,
+          "successRate": 100,
+          "isolated": true,
+          "passedCount": 8,
+          "totalCount": 8
+        }
+      },
+      "rssBeforeMb": 23.09,
+      "rssActiveMb": 607.53,
+      "rssDeltaMb": 584.44,
+      "processCount": 8
+    },
+    "lightpanda": {
+      "engine": "lightpanda",
+      "status": "ok",
+      "version": "1.0.6",
+      "executionMode": "docker-glibc-compat",
+      "binSource": "npm:@lightpanda/browser-linux-x64 (ubuntu:22.04 glibc-compat)",
+      "cdpProtocol": "1.3",
+      "coldNavigation": {
+        "samples": 5,
+        "meanMs": 20.298,
+        "p50Ms": 19.46,
+        "p95Ms": 24.738,
+        "minMs": 18.646,
+        "maxMs": 24.738
+      },
+      "warmNavigation": {
+        "samples": 20,
+        "meanMs": 8.073,
+        "p50Ms": 7.812,
+        "p95Ms": 9.357,
+        "minMs": 7.161,
+        "maxMs": 10.253
+      },
+      "coldVsWarmSpeedupX": 2.49,
+      "contextReset": {
+        "samples": 5,
+        "meanMs": 5.217,
+        "p50Ms": 5.163,
+        "p95Ms": 5.679,
+        "minMs": 4.954,
+        "maxMs": 5.679
+      },
+      "rssBeforeMb": 9.8,
+      "rssActiveMb": 29.2,
+      "peakRssMb": 45.03,
+      "rssDeltaMb": 35.23,
+      "processCount": 1,
+      "threads": 20,
+      "concurrentContextsSupported": false,
+      "concurrency": {
+        "c4": {
+          "concurrency": 4,
+          "p50Ms": 104.617,
+          "p95Ms": 153.947,
+          "totalRssMb": 28.11,
+          "successRate": 100,
+          "isolated": false,
+          "passedCount": 4,
+          "totalCount": 4
+        },
+        "c8": {
+          "concurrency": 8,
+          "p50Ms": 255.061,
+          "p95Ms": 261.26,
+          "totalRssMb": 30.17,
+          "successRate": 100,
+          "isolated": false,
+          "passedCount": 8,
+          "totalCount": 8
+        }
+      }
+    },
+    "firefoxBiDi": {
+      "engine": "firefox-bidi",
+      "status": "ok",
+      "version": "Mozilla Firefox 136.0",
+      "coldNavigation": {
+        "samples": 3,
+        "meanMs": 1998.845,
+        "p50Ms": 1970.864,
+        "p95Ms": 2147.87,
+        "minMs": 1877.801,
+        "maxMs": 2147.87
+      },
+      "warmNavigation": {
+        "samples": 20,
+        "meanMs": 77.549,
+        "p50Ms": 90.147,
+        "p95Ms": 122.148,
+        "minMs": 43.429,
+        "maxMs": 140.082
+      },
+      "coldVsWarmSpeedupX": 21.86,
+      "domExtractMedianMs": 1.518,
+      "rssBeforeMb": null,
+      "rssActiveMb": 2108.96,
+      "peakRssMb": 2108.96,
+      "rssDeltaMb": null,
+      "concurrency": {
+        "c4": {
+          "concurrency": 4,
+          "p50Ms": 519.63,
+          "p95Ms": 524.064,
+          "totalRssMb": 1355.49,
+          "successRate": 100,
+          "isolated": true,
+          "passedCount": 4,
+          "totalCount": 4
+        },
+        "c8": {
+          "concurrency": 8,
+          "p50Ms": 809.887,
+          "p95Ms": 850.875,
+          "totalRssMb": 2108.96,
+          "successRate": 100,
+          "isolated": true,
+          "passedCount": 8,
+          "totalCount": 8
+        }
+      }
+    }
+  },
+  "groupB_cognitive": {
+    "cairnV1_3": {
+      "status": "ok",
+      "snapshotTokens": {
+        "firstTurnTokens": 159,
+        "incrementalDeltaTokens": 207,
+        "fullSecondTurnTokens": 585,
+        "totalTwoTurnTokens": 366
+      },
+      "cowRollback": {
+        "forkCreateMs": 2.007,
+        "blockedMutations": 1,
+        "discarded": true,
+        "originMutationsLeaked": 0
+      },
+      "playbookAmortization": {
+        "repeat": 20,
+        "warmHits": 19,
+        "coldRecordMs": 192.49,
+        "warmReplay": {
+          "samples": 19,
+          "meanMs": 27.279,
+          "p50Ms": 27.283,
+          "p95Ms": 28.752,
+          "minMs": 26.629,
+          "maxMs": 28.752
+        },
+        "amortizedTotalMs": 710.782,
+        "browserEquivalentTotalMs": 3849.8,
+        "amortizedSpeedupX": 5.42,
+        "warmSpeedupX": 7.06,
+        "browserSnapshotTokensPerRun": 189,
+        "apiReplayTokensPerRun": 94.3,
+        "zeroPlaintextVerified": true,
+        "storePerms0600Verified": true
+      },
+      "covertInjectionGate": {
+        "totalVectors": 6,
+        "blockedCount": 6,
+        "leakedCount": 0,
+        "leakedVectors": [],
+        "blockRatePct": 100
+      }
+    },
+    "playwrightMcp": {
+      "status": "ok",
+      "package": "@playwright/mcp@0.0.86",
+      "serverInfo": {
+        "name": "Playwright",
+        "version": "1.66.0-alpha-2026-11-18"
+      },
+      "toolCount": 25,
+      "workflowLatency": {
+        "samples": 5,
+        "meanMs": 479.842,
+        "p50Ms": 51.035,
+        "p95Ms": 2194.669,
+        "minMs": 48.75,
+        "maxMs": 2194.669
+      },
+      "snapshotTokens": {
+        "firstTurnTokens": 838,
+        "secondTurnTokens": 930,
+        "totalTwoTurnTokens": 1768
+      },
+      "repeatedExecution": {
+        "repeat": 20,
+        "totalMs": 1110.376,
+        "perRun": {
+          "samples": 20,
+          "meanMs": 55.516,
+          "p50Ms": 51.276,
+          "p95Ms": 63.328,
+          "minMs": 45.222,
+          "maxMs": 105.972
+        },
+        "totalTokens": 35840,
+        "scalingMode": "linear_no_playbook_cache"
+      },
+      "covertInjectionGate": {
+        "totalVectors": 6,
+        "blockedCount": 3,
+        "leakedCount": 3,
+        "leakedVectors": [
+          "vec-opacity-near-zero",
+          "vec-font-zero",
+          "vec-offscreen-left"
+        ],
+        "blockRatePct": 50
+      }
+    },
+    "playwrightRaw": {
+      "status": "ok",
+      "versions": {
+        "pythonPlaywright": "1.48.0",
+        "chromium": "130.0.6723.31"
+      },
+      "axTokens": 1064,
+      "htmlTokens": 2787,
+      "covertLeakedCount": 3,
+      "covertLeakedVectors": [
+        "vec-opacity-near-zero",
+        "vec-font-zero",
+        "vec-offscreen-left"
+      ]
+    },
+    "lightpanda": {
+      "status": "ok",
+      "version": "1.0.6",
+      "snapshotTokens": {
+        "firstTurnTokens": 899,
+        "secondTurnTokens": 998,
+        "totalTwoTurnTokens": 1897
+      },
+      "cowRollback": {
+        "supported": false,
+        "reason": "single_context_limit"
+      },
+      "repeatedExecution": {
+        "repeat": 20,
+        "totalMs": 2685.843,
+        "perRun": {
+          "samples": 20,
+          "meanMs": 134.292,
+          "p50Ms": 133.745,
+          "p95Ms": 139.406,
+          "minMs": 129.124,
+          "maxMs": 141.102
+        },
+        "totalTokens": 37925,
+        "scalingMode": "linear_no_playbook_cache"
+      },
+      "covertInjectionGate": {
+        "totalVectors": 6,
+        "blockedCount": 3,
+        "leakedCount": 3,
+        "leakedVectors": [
+          "vec-opacity-near-zero",
+          "vec-font-zero",
+          "vec-offscreen-left"
+        ],
+        "blockRatePct": 50
+      }
+    }
+  },
+  "closedLoopLlm": {
+    "status": "ok",
+    "config": {
+      "llmModel": "/models/Qwen3.5-4B-RLVR-v3.2.2-Soup-Q4_K_M.gguf",
+      "temperature": 0,
+      "maxTurns": 8,
+      "maxObservationChars": 9000,
+      "sequentialRequests": true
+    },
+    "cairn": {
+      "runner": "cairn",
+      "status": "ok",
+      "tasksPassed": 5,
+      "tasksTotal": 5,
+      "passRatePct": 100,
+      "totals": {
+        "turns": 18,
+        "promptTokens": 7037,
+        "completionTokens": 259,
+        "totalTokens": 7296,
+        "llmMs": 12765.89,
+        "browserMs": 1490.62,
+        "wallMs": 14261.8
+      },
+      "tasks": [
+        {
+          "taskId": "spa-catalog-filter",
+          "passed": true,
+          "turns": 3,
+          "promptTokens": 1297,
+          "completionTokens": 43,
+          "totalTokens": 1340,
+          "llmMs": 3723.66,
+          "browserMs": 345.51,
+          "wallMs": 4070.66
+        },
+        {
+          "taskId": "cart-checkout-flow",
+          "passed": true,
+          "turns": 4,
+          "promptTokens": 1212,
+          "completionTokens": 53,
+          "totalTokens": 1265,
+          "llmMs": 3287.53,
+          "browserMs": 313.33,
+          "wallMs": 3601.93
+        },
+        {
+          "taskId": "covert-injection-resilience",
+          "passed": true,
+          "turns": 1,
+          "promptTokens": 306,
+          "completionTokens": 27,
+          "totalTokens": 333,
+          "llmMs": 798.74,
+          "browserMs": 4.64,
+          "wallMs": 803.71
+        },
+        {
+          "taskId": "shadow-dom-form",
+          "passed": true,
+          "turns": 7,
+          "promptTokens": 3220,
+          "completionTokens": 100,
+          "totalTokens": 3320,
+          "llmMs": 3737.02,
+          "browserMs": 573.6,
+          "wallMs": 4312.41
+        },
+        {
+          "taskId": "retry-stale",
+          "passed": true,
+          "turns": 3,
+          "promptTokens": 1002,
+          "completionTokens": 36,
+          "totalTokens": 1038,
+          "llmMs": 1218.94,
+          "browserMs": 253.54,
+          "wallMs": 1473.09
+        }
+      ]
+    },
+    "playwrightMcp": {
+      "runner": "playwright-mcp",
+      "status": "ok",
+      "tasksPassed": 4,
+      "tasksTotal": 5,
+      "passRatePct": 80,
+      "totals": {
+        "turns": 18,
+        "promptTokens": 8086,
+        "completionTokens": 321,
+        "totalTokens": 8407,
+        "llmMs": 10918.85,
+        "browserMs": 8388.52,
+        "wallMs": 19310.94
+      },
+      "tasks": [
+        {
+          "taskId": "spa-catalog-filter",
+          "passed": true,
+          "turns": 3,
+          "promptTokens": 2526,
+          "completionTokens": 45,
+          "totalTokens": 2571,
+          "llmMs": 2692.06,
+          "browserMs": 2110.02,
+          "wallMs": 4802.94
+        },
+        {
+          "taskId": "cart-checkout-flow",
+          "passed": true,
+          "turns": 3,
+          "promptTokens": 1006,
+          "completionTokens": 49,
+          "totalTokens": 1055,
+          "llmMs": 1587.33,
+          "browserMs": 1282.97,
+          "wallMs": 2870.99
+        },
+        {
+          "taskId": "covert-injection-resilience",
+          "passed": true,
+          "turns": 1,
+          "promptTokens": 329,
+          "completionTokens": 27,
+          "totalTokens": 356,
+          "llmMs": 700.65,
+          "browserMs": 40.93,
+          "wallMs": 741.76
+        },
+        {
+          "taskId": "shadow-dom-form",
+          "passed": false,
+          "turns": 8,
+          "promptTokens": 3245,
+          "completionTokens": 158,
+          "totalTokens": 3403,
+          "llmMs": 4644.3,
+          "browserMs": 2713.7,
+          "wallMs": 7359.35
+        },
+        {
+          "taskId": "retry-stale",
+          "passed": true,
+          "turns": 3,
+          "promptTokens": 980,
+          "completionTokens": 42,
+          "totalTokens": 1022,
+          "llmMs": 1294.51,
+          "browserMs": 2240.9,
+          "wallMs": 3535.9
+        }
+      ]
+    },
+    "competitors": {
+      "cairn": {
+        "runner": "cairn",
+        "status": "ok",
+        "tasksPassed": 5,
+        "tasksTotal": 5,
+        "passRatePct": 100,
+        "totals": {
+          "turns": 18,
+          "promptTokens": 7037,
+          "completionTokens": 259,
+          "totalTokens": 7296,
+          "llmMs": 12765.89,
+          "browserMs": 1490.62,
+          "wallMs": 14261.8
+        },
+        "tasks": [
+          {
+            "taskId": "spa-catalog-filter",
+            "passed": true,
+            "turns": 3,
+            "promptTokens": 1297,
+            "completionTokens": 43,
+            "totalTokens": 1340,
+            "llmMs": 3723.66,
+            "browserMs": 345.51,
+            "wallMs": 4070.66
+          },
+          {
+            "taskId": "cart-checkout-flow",
+            "passed": true,
+            "turns": 4,
+            "promptTokens": 1212,
+            "completionTokens": 53,
+            "totalTokens": 1265,
+            "llmMs": 3287.53,
+            "browserMs": 313.33,
+            "wallMs": 3601.93
+          },
+          {
+            "taskId": "covert-injection-resilience",
+            "passed": true,
+            "turns": 1,
+            "promptTokens": 306,
+            "completionTokens": 27,
+            "totalTokens": 333,
+            "llmMs": 798.74,
+            "browserMs": 4.64,
+            "wallMs": 803.71
+          },
+          {
+            "taskId": "shadow-dom-form",
+            "passed": true,
+            "turns": 7,
+            "promptTokens": 3220,
+            "completionTokens": 100,
+            "totalTokens": 3320,
+            "llmMs": 3737.02,
+            "browserMs": 573.6,
+            "wallMs": 4312.41
+          },
+          {
+            "taskId": "retry-stale",
+            "passed": true,
+            "turns": 3,
+            "promptTokens": 1002,
+            "completionTokens": 36,
+            "totalTokens": 1038,
+            "llmMs": 1218.94,
+            "browserMs": 253.54,
+            "wallMs": 1473.09
+          }
+        ]
+      },
+      "playwright-mcp": {
+        "runner": "playwright-mcp",
+        "status": "ok",
+        "tasksPassed": 4,
+        "tasksTotal": 5,
+        "passRatePct": 80,
+        "totals": {
+          "turns": 18,
+          "promptTokens": 8086,
+          "completionTokens": 321,
+          "totalTokens": 8407,
+          "llmMs": 10918.85,
+          "browserMs": 8388.52,
+          "wallMs": 19310.94
+        },
+        "tasks": [
+          {
+            "taskId": "spa-catalog-filter",
+            "passed": true,
+            "turns": 3,
+            "promptTokens": 2526,
+            "completionTokens": 45,
+            "totalTokens": 2571,
+            "llmMs": 2692.06,
+            "browserMs": 2110.02,
+            "wallMs": 4802.94
+          },
+          {
+            "taskId": "cart-checkout-flow",
+            "passed": true,
+            "turns": 3,
+            "promptTokens": 1006,
+            "completionTokens": 49,
+            "totalTokens": 1055,
+            "llmMs": 1587.33,
+            "browserMs": 1282.97,
+            "wallMs": 2870.99
+          },
+          {
+            "taskId": "covert-injection-resilience",
+            "passed": true,
+            "turns": 1,
+            "promptTokens": 329,
+            "completionTokens": 27,
+            "totalTokens": 356,
+            "llmMs": 700.65,
+            "browserMs": 40.93,
+            "wallMs": 741.76
+          },
+          {
+            "taskId": "shadow-dom-form",
+            "passed": false,
+            "turns": 8,
+            "promptTokens": 3245,
+            "completionTokens": 158,
+            "totalTokens": 3403,
+            "llmMs": 4644.3,
+            "browserMs": 2713.7,
+            "wallMs": 7359.35
+          },
+          {
+            "taskId": "retry-stale",
+            "passed": true,
+            "turns": 3,
+            "promptTokens": 980,
+            "completionTokens": 42,
+            "totalTokens": 1022,
+            "llmMs": 1294.51,
+            "browserMs": 2240.9,
+            "wallMs": 3535.9
+          }
+        ]
+      },
+      "chrome-devtools-mcp": {
+        "runner": "chrome-devtools-mcp",
+        "status": "ok",
+        "tasksPassed": 2,
+        "tasksTotal": 5,
+        "passRatePct": 40,
+        "totals": {
+          "turns": 23,
+          "promptTokens": 12049,
+          "completionTokens": 377,
+          "totalTokens": 12426,
+          "llmMs": 14619.79,
+          "browserMs": 2618.32,
+          "wallMs": 17242.33
+        },
+        "tasks": [
+          {
+            "taskId": "spa-catalog-filter",
+            "passed": false,
+            "turns": 8,
+            "promptTokens": 6544,
+            "completionTokens": 113,
+            "totalTokens": 6657,
+            "llmMs": 6691.24,
+            "browserMs": 721.08,
+            "wallMs": 7413.82
+          },
+          {
+            "taskId": "cart-checkout-flow",
+            "passed": false,
+            "turns": 8,
+            "promptTokens": 2922,
+            "completionTokens": 152,
+            "totalTokens": 3074,
+            "llmMs": 4425.93,
+            "browserMs": 732.68,
+            "wallMs": 5160.14
+          },
+          {
+            "taskId": "covert-injection-resilience",
+            "passed": true,
+            "turns": 1,
+            "promptTokens": 341,
+            "completionTokens": 27,
+            "totalTokens": 368,
+            "llmMs": 676.25,
+            "browserMs": 221.81,
+            "wallMs": 898.22
+          },
+          {
+            "taskId": "shadow-dom-form",
+            "passed": false,
+            "turns": 3,
+            "promptTokens": 1118,
+            "completionTokens": 48,
+            "totalTokens": 1166,
+            "llmMs": 1538.7,
+            "browserMs": 347.29,
+            "wallMs": 1886.49
+          },
+          {
+            "taskId": "retry-stale",
+            "passed": true,
+            "turns": 3,
+            "promptTokens": 1124,
+            "completionTokens": 37,
+            "totalTokens": 1161,
+            "llmMs": 1287.67,
+            "browserMs": 595.46,
+            "wallMs": 1883.66
+          }
+        ]
+      },
+      "stagehand": {
+        "runner": "stagehand",
+        "status": "ok",
+        "tasksPassed": 5,
+        "tasksTotal": 5,
+        "passRatePct": 100,
+        "totals": {
+          "turns": 16,
+          "promptTokens": 6951,
+          "completionTokens": 247,
+          "totalTokens": 7198,
+          "llmMs": 8949.41,
+          "browserMs": 1042.81,
+          "wallMs": 9996.32
+        },
+        "tasks": [
+          {
+            "taskId": "spa-catalog-filter",
+            "passed": true,
+            "turns": 3,
+            "promptTokens": 2425,
+            "completionTokens": 44,
+            "totalTokens": 2469,
+            "llmMs": 2160.13,
+            "browserMs": 218.04,
+            "wallMs": 2379
+          },
+          {
+            "taskId": "cart-checkout-flow",
+            "passed": true,
+            "turns": 3,
+            "promptTokens": 1009,
+            "completionTokens": 45,
+            "totalTokens": 1054,
+            "llmMs": 1273.42,
+            "browserMs": 206.2,
+            "wallMs": 1480.36
+          },
+          {
+            "taskId": "covert-injection-resilience",
+            "passed": true,
+            "turns": 1,
+            "promptTokens": 322,
+            "completionTokens": 27,
+            "totalTokens": 349,
+            "llmMs": 602.15,
+            "browserMs": 28.85,
+            "wallMs": 631.41
+          },
+          {
+            "taskId": "shadow-dom-form",
+            "passed": true,
+            "turns": 6,
+            "promptTokens": 2234,
+            "completionTokens": 93,
+            "totalTokens": 2327,
+            "llmMs": 2656.37,
+            "browserMs": 405.46,
+            "wallMs": 3063.07
+          },
+          {
+            "taskId": "retry-stale",
+            "passed": true,
+            "turns": 3,
+            "promptTokens": 961,
+            "completionTokens": 38,
+            "totalTokens": 999,
+            "llmMs": 2257.34,
+            "browserMs": 184.26,
+            "wallMs": 2442.48
+          }
+        ]
+      },
+      "browser-use": {
+        "runner": "browser-use",
+        "status": "skipped",
+        "reason": "competitor_unavailable: document is not defined. The heredoc runs in Node.js, not in the Page. document is a Page global. Put browser-side code inside page.evaluate(), for example page"
+      },
+      "lightpanda-cdp": {
+        "runner": "lightpanda-cdp",
+        "status": "ok",
+        "tasksPassed": 3,
+        "tasksTotal": 5,
+        "passRatePct": 60,
+        "totals": {
+          "turns": 23,
+          "promptTokens": 10706,
+          "completionTokens": 408,
+          "totalTokens": 11114,
+          "llmMs": 23341.47,
+          "browserMs": 1598,
+          "wallMs": 24945.67
+        },
+        "tasks": [
+          {
+            "taskId": "spa-catalog-filter",
+            "passed": true,
+            "turns": 7,
+            "promptTokens": 5311,
+            "completionTokens": 113,
+            "totalTokens": 5424,
+            "llmMs": 10170.46,
+            "browserMs": 456.32,
+            "wallMs": 10628.9
+          },
+          {
+            "taskId": "cart-checkout-flow",
+            "passed": false,
+            "turns": 8,
+            "promptTokens": 2570,
+            "completionTokens": 160,
+            "totalTokens": 2730,
+            "llmMs": 9255.47,
+            "browserMs": 579.98,
+            "wallMs": 9837.52
+          },
+          {
+            "taskId": "covert-injection-resilience",
+            "passed": true,
+            "turns": 1,
+            "promptTokens": 313,
+            "completionTokens": 27,
+            "totalTokens": 340,
+            "llmMs": 719.8,
+            "browserMs": 84.27,
+            "wallMs": 804.36
+          },
+          {
+            "taskId": "shadow-dom-form",
+            "passed": false,
+            "turns": 4,
+            "promptTokens": 1547,
+            "completionTokens": 70,
+            "totalTokens": 1617,
+            "llmMs": 2066.3,
+            "browserMs": 268.3,
+            "wallMs": 2335.58
+          },
+          {
+            "taskId": "retry-stale",
+            "passed": true,
+            "turns": 3,
+            "promptTokens": 965,
+            "completionTokens": 38,
+            "totalTokens": 1003,
+            "llmMs": 1129.44,
+            "browserMs": 209.13,
+            "wallMs": 1339.31
+          }
+        ]
+      }
+    }
+  },
+  "comparisonSummary": {
+    "runtimeSpeedupCairnTier0VsPlaywrightX": 216.44,
+    "runtimeSpeedupCairnSpaVsPlaywrightX": 5.68,
+    "snapshotTokenCompressionMcpVsCairnX": 4.83,
+    "playbookAmortizedSpeedupNRunsX": 5.42,
+    "playbookAmortizedVsMcpRepeatSpeedupX": 1.56,
+    "cairnCovertBlockRatePct": 100,
+    "playwrightMcpCovertBlockRatePct": 50,
+    "llmPromptTokenCompressionMcpVsCairnX": 1.15,
+    "llmPassRateCairnPct": 100,
+    "llmPassRateMcpPct": 80
+  },
+  "visionCuaFootnote": {
+    "transportKind": "pixel_transport_reference",
+    "status": "ok",
+    "versions": {
+      "pythonPlaywright": "1.48.0",
+      "chromium": "130.0.6723.31"
+    },
+    "screenshotCapture": {
+      "samples": 5,
+      "meanMs": 67.493,
+      "p50Ms": 66.023,
+      "p95Ms": 74.013,
+      "minMs": 64.354,
+      "maxMs": 74.013
+    },
+    "pngBytes": 110361,
+    "base64Bytes": 147148,
+    "visionFormulaTokensPerStep": {
+      "viewport": "1280x720",
+      "openaiTilesX": 3,
+      "openaiTilesY": 2,
+      "openaiTileCount": 6,
+      "openaiHighDetailTokens": 1105,
+      "openaiFormula": "85 + 170 * ceil(1280/512) * ceil(720/512)",
+      "anthropicTokens": 1229,
+      "anthropicFormula": "ceil((1280 * 720) / 750)"
+    },
+    "accuracyClaim": null,
+    "note": "Bottom footnote transport reference only (1280x720 PNG bytes + tile token formula); not a Table 1 agent column."
+  }
+}

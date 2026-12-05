@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" width="1200" height="580" role="img" aria-labelledby="hero-title hero-desc">
-  <title id="hero-title">Cairn v1.2.0 Tri-Tier Adaptive Architecture</title>
-  <desc id="hero-desc">Architecture diagram of Cairn v1.2.0 showing agent callers, HybridEngineRouter across TIER-0 FastHttpDomEngine, TIER-1 WorkerSpaEngine with CoW fork, TIER-2 full browsers, PortableSessionBundle escalation arcs, security guardrails, and the CausalApiTap plus CausalPlaybookStoreV2 emerald express conduit.</desc>
+  <title id="hero-title">Cairn v1.4.0 Tri-Tier Adaptive Architecture</title>
+  <desc id="hero-desc">Architecture diagram of Cairn v1.4.0 showing agent callers, HybridEngineRouter across TIER-0 FastHttpDomEngine with HTTP-200 Bot/Anubis-PoW guard, TIER-1 WorkerSpaEngine with CoW fork and empty-DOM escalation, TIER-1b Firefox 136 BiDi with storageKey isolation, TIER-2 full browsers, DiffBaselineStore and frameId:backendNodeId OOPIF isolation, 19-check cairn doctor, and the CausalApiTap plus CausalPlaybookStoreV2 emerald express conduit.</desc>
   <defs>
     <radialGradient id="obs-bg" cx="0.30" cy="0.20" r="0.92">
       <stop offset="0%" stop-color="#161D2D" />
@@ -103,7 +103,7 @@
 
       <text x="68" y="25" fill="#F4F6FA" font-size="22" font-weight="700" letter-spacing="0.8">CAIRN</text>
       <rect x="148" y="7" width="66" height="22" rx="6" fill="#0E2235" stroke="#64D2FF" stroke-opacity="0.55" />
-      <text x="181" y="22" text-anchor="middle" fill="#64D2FF" font-size="11.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">v1.2.0</text>
+      <text x="181" y="22" text-anchor="middle" fill="#64D2FF" font-size="11.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">v1.4.0</text>
       <text x="68" y="46" fill="#9AA9BE" font-size="12.5" font-weight="500">Tri-Tier Adaptive Agentic Browser Engine &amp; Self-Healing Causal Runtime</text>
 
       <!-- Telemetry pills -->
@@ -112,12 +112,12 @@
         <circle cx="15" cy="14" r="3.5" fill="#64D2FF" />
         <text x="26" y="18" fill="#E2E8F0" font-size="11.5" font-weight="600">17 MCP Tools</text>
 
-        <rect x="132" y="0" width="184" height="28" rx="14" fill="#0B221D" fill-opacity="0.9" stroke="#34D399" stroke-opacity="0.52" />
+        <rect x="132" y="0" width="196" height="28" rx="14" fill="#0B221D" fill-opacity="0.9" stroke="#34D399" stroke-opacity="0.52" />
         <circle cx="147" cy="14" r="3.5" fill="#34D399" />
-        <text x="158" y="18" fill="#A7F3D0" font-size="11.5" font-weight="600">27/32 Live Web PASS</text>
+        <text x="158" y="18" fill="#A7F3D0" font-size="10.8" font-weight="600">25/32 Live · 0 empty_dom</text>
 
-        <rect x="326" y="0" width="160" height="28" rx="14" fill="#111827" fill-opacity="0.9" stroke="#94A3B8" stroke-opacity="0.32" />
-        <text x="406" y="18" text-anchor="middle" fill="#CBD5E1" font-size="11.5" font-weight="600">MIT · Linux x86_64</text>
+        <rect x="338" y="0" width="148" height="28" rx="14" fill="#111827" fill-opacity="0.9" stroke="#94A3B8" stroke-opacity="0.32" />
+        <text x="412" y="18" text-anchor="middle" fill="#CBD5E1" font-size="11.5" font-weight="600">MIT · Linux x86_64</text>
       </g>
     </g>
 
@@ -173,11 +173,11 @@
         <text x="12" y="54" fill="#F4F6FA" font-size="15" font-weight="700">FastHttpDomEngine</text>
         <line x1="12" y1="64" x2="196" y2="64" stroke="#FFFFFF" stroke-opacity="0.08" />
 
-        <text x="12" y="84" fill="#64D2FF" font-size="12" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">1.17–3.62 ms mean</text>
-        <text x="12" y="104" fill="#34D399" font-size="12" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">276–852 pages/s</text>
-        <text x="12" y="126" fill="#CBD5E1" font-size="11">Zero JS / Zero browser overhead</text>
-        <text x="12" y="145" fill="#CBD5E1" font-size="11">In-memory DOM &amp; token trim</text>
-        <text x="12" y="164" fill="#9AA9BE" font-size="11">SSRF &amp; redirect-hop guard</text>
+        <text x="12" y="82" fill="#64D2FF" font-size="12" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">1.17–3.62 ms mean</text>
+        <text x="12" y="100" fill="#34D399" font-size="12" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">276–852 pages/s</text>
+        <text x="12" y="120" fill="#CBD5E1" font-size="11">In-memory DOM &amp; token trim</text>
+        <text x="12" y="139" fill="#FCD34D" font-size="9.8" font-weight="600">HTTP-200 Bot/Anubis-PoW guard</text>
+        <text x="12" y="158" fill="#9AA9BE" font-size="11">SSRF &amp; redirect-hop guard</text>
 
         <rect x="12" y="175" width="184" height="18" rx="4" fill="#0B192C" />
         <text x="104" y="188" text-anchor="middle" fill="#7DD3FC" font-size="10" font-weight="600">Static, SSR &amp; Read-Only Pages</text>
@@ -191,11 +191,11 @@
         <text x="12" y="54" fill="#F4F6FA" font-size="15" font-weight="700">WorkerSpaEngine</text>
         <line x1="12" y1="64" x2="196" y2="64" stroke="#FFFFFF" stroke-opacity="0.08" />
 
-        <text x="12" y="84" fill="#C4B5FD" font-size="11.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">CoW fork() p50 = 1.26 ms</text>
-        <text x="12" y="104" fill="#64D2FF" font-size="11.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">300 ctx · ~73 KB/ctx</text>
-        <text x="12" y="126" fill="#CBD5E1" font-size="11.5">15/15 Quiescence settle</text>
-        <text x="12" y="145" fill="#34D399" font-size="11.5" font-weight="600">2D Taint: 20/20 block</text>
-        <text x="12" y="164" fill="#9AA9BE" font-size="11">HostWriteBarrier isolation</text>
+        <text x="12" y="82" fill="#C4B5FD" font-size="11.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">CoW fork() p50 = 1.26 ms</text>
+        <text x="12" y="100" fill="#64D2FF" font-size="11.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">300 ctx · ~73 KB/ctx</text>
+        <text x="12" y="119" fill="#CBD5E1" font-size="11">15/15 Quiescence · 20/20 Taint</text>
+        <text x="12" y="138" fill="#FCD34D" font-size="9.8" font-weight="600">Empty-DOM -&gt; Tier-2 escalation</text>
+        <text x="12" y="157" fill="#9AA9BE" font-size="11">HostWriteBarrier isolation</text>
 
         <rect x="12" y="175" width="184" height="18" rx="4" fill="#1B1530" />
         <text x="104" y="188" text-anchor="middle" fill="#DDD6FE" font-size="10" font-weight="600">Speculative Branch &amp; SPA Runtime</text>
@@ -204,16 +204,16 @@
       <!-- TIER-2 Card -->
       <g transform="translate(466, 58)">
         <rect x="0" y="0" width="208" height="202" rx="12" fill="#111827" fill-opacity="0.88" stroke="#F472B6" stroke-opacity="0.48" stroke-width="1.3" />
-        <rect x="12" y="12" width="128" height="20" rx="5" fill="#2E1324" stroke="#F472B6" stroke-opacity="0.55" />
-        <text x="76" y="26" text-anchor="middle" fill="#F9A8D4" font-size="10.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">TIER-2 · BROWSER</text>
+        <rect x="12" y="12" width="150" height="20" rx="5" fill="#2E1324" stroke="#F472B6" stroke-opacity="0.55" />
+        <text x="87" y="26" text-anchor="middle" fill="#F9A8D4" font-size="10.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">TIER-1b/2 · BROWSER</text>
         <text x="12" y="54" fill="#F4F6FA" font-size="15" font-weight="700">Full Engine Backends</text>
         <line x1="12" y1="64" x2="196" y2="64" stroke="#FFFFFF" stroke-opacity="0.08" />
 
-        <text x="12" y="84" fill="#F9A8D4" font-size="11.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">ChromeCdp (--pipe)</text>
-        <text x="12" y="104" fill="#CBD5E1" font-size="11.5" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">RemoteCdp (WebSocket)</text>
-        <text x="12" y="124" fill="#CBD5E1" font-size="11.5" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">Firefox 136.0 BiDi</text>
-        <text x="12" y="144" fill="#FCD34D" font-size="11.5" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">ExternalProc cairn-ext-v1</text>
-        <text x="12" y="164" fill="#9AA9BE" font-size="11">WebGL, OAuth &amp; human handoff</text>
+        <text x="12" y="82" fill="#F9A8D4" font-size="11" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">ChromeCdp / RemoteCdp</text>
+        <text x="12" y="100" fill="#7DD3FC" font-size="11" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">Tier-1b Firefox 136 BiDi</text>
+        <text x="12" y="117" fill="#CBD5E1" font-size="9.8">storageKey userContext+sourceOrigin</text>
+        <text x="12" y="137" fill="#FCD34D" font-size="11" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">ExternalProc cairn-ext-v1</text>
+        <text x="12" y="157" fill="#9AA9BE" font-size="11">WebGL, OAuth &amp; human handoff</text>
 
         <rect x="12" y="175" width="184" height="18" rx="4" fill="#2A1220" />
         <text x="104" y="188" text-anchor="middle" fill="#FBCFE8" font-size="10" font-weight="600">High-Fidelity Render &amp; Fallback</text>
@@ -232,53 +232,64 @@
       <text x="14" y="25" fill="#34D399" font-size="10.5" font-weight="700" letter-spacing="1.1">ISOLATION &amp; SAFETY</text>
       <line x1="14" y1="35" x2="170" y2="35" stroke="#FFFFFF" stroke-opacity="0.08" />
 
-      <rect x="12" y="48" width="160" height="56" rx="9" fill="#0B1322" stroke="#64D2FF" stroke-opacity="0.3" />
-      <text x="22" y="68" fill="#F4F6FA" font-size="12" font-weight="700">TaintBit + Layout2D</text>
-      <text x="22" y="86" fill="#7DD3FC" font-size="10.5" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">500 nodes p50 4.00ms</text>
-      <text x="22" y="99" fill="#9AA9BE" font-size="10">0 false positives / 100</text>
+      <rect x="10" y="44" width="164" height="48" rx="8" fill="#0B1322" stroke="#64D2FF" stroke-opacity="0.3" />
+      <text x="18" y="60" fill="#F4F6FA" font-size="11.5" font-weight="700">TaintBit + Layout2D</text>
+      <text x="18" y="74" fill="#7DD3FC" font-size="9.5" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">500 nodes p50 4.00ms</text>
+      <text x="18" y="86" fill="#9AA9BE" font-size="9.5">20/20 block · 0 FP/100</text>
 
-      <rect x="12" y="114" width="160" height="56" rx="9" fill="#0B1322" stroke="#34D399" stroke-opacity="0.32" />
-      <text x="22" y="134" fill="#F4F6FA" font-size="12" font-weight="700">{{cred:...}} Vault</text>
-      <text x="22" y="152" fill="#6EE7B7" font-size="10.5" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">AES-GCM 0o700/0o600</text>
-      <text x="22" y="165" fill="#9AA9BE" font-size="10">0 plaintext in LLM ctx</text>
+      <rect x="10" y="98" width="164" height="48" rx="8" fill="#0B1322" stroke="#38BDF8" stroke-opacity="0.34" />
+      <text x="18" y="114" fill="#F4F6FA" font-size="11.5" font-weight="700">DiffBaselineStore</text>
+      <text x="18" y="128" fill="#7DD3FC" font-size="9.2" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">diff-baselines.json 0o600</text>
+      <text x="18" y="140" fill="#9AA9BE" font-size="9.3">frameId:backendNodeId OOPIF</text>
 
-      <rect x="12" y="180" width="160" height="56" rx="9" fill="#0B1322" stroke="#A78BFA" stroke-opacity="0.32" />
-      <text x="22" y="200" fill="#F4F6FA" font-size="12" font-weight="700">Default-Deny Policy</text>
-      <text x="22" y="218" fill="#DDD6FE" font-size="10.5" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">SSRF + HostBarrier</text>
-      <text x="22" y="231" fill="#9AA9BE" font-size="10">Origin &amp; pipe isolation</text>
+      <rect x="10" y="152" width="164" height="48" rx="8" fill="#0B1322" stroke="#34D399" stroke-opacity="0.32" />
+      <text x="18" y="168" fill="#F4F6FA" font-size="11.5" font-weight="700">{{cred:...}} Vault</text>
+      <text x="18" y="182" fill="#6EE7B7" font-size="9.5" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">AES-GCM 0o700/0o600</text>
+      <text x="18" y="194" fill="#9AA9BE" font-size="9.5">0 plaintext in LLM ctx</text>
 
-      <rect x="12" y="246" width="160" height="56" rx="9" fill="#0B1322" stroke="#F5B041" stroke-opacity="0.32" />
-      <text x="22" y="266" fill="#F4F6FA" font-size="12" font-weight="700">Crash Auto-Heal</text>
-      <text x="22" y="284" fill="#FDE68A" font-size="10.5" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">~611ms Chrome kill-9</text>
-      <text x="22" y="297" fill="#9AA9BE" font-size="10">~780ms host recovery</text>
+      <rect x="10" y="206" width="164" height="48" rx="8" fill="#0B1322" stroke="#A78BFA" stroke-opacity="0.32" />
+      <text x="18" y="222" fill="#F4F6FA" font-size="11.5" font-weight="700">Default-Deny Policy</text>
+      <text x="18" y="236" fill="#DDD6FE" font-size="9.5" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">SSRF + HostWriteBarrier</text>
+      <text x="18" y="248" fill="#9AA9BE" font-size="9.5">Origin &amp; pipe isolation</text>
+
+      <rect x="10" y="260" width="164" height="48" rx="8" fill="#0B1322" stroke="#F5B041" stroke-opacity="0.32" />
+      <text x="18" y="276" fill="#F4F6FA" font-size="11.5" font-weight="700">Auto-Heal &amp; Doctor</text>
+      <text x="18" y="290" fill="#FDE68A" font-size="9.5" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">~611ms kill-9 · ~780ms</text>
+      <text x="18" y="302" fill="#6EE7B7" font-size="9.5" font-weight="600">19-check cairn doctor</text>
     </g>
 
     <!-- Bottom Luminous Emerald Plasma Express Conduit -->
     <g transform="translate(28, 434)">
-      <!-- Express Bypass Line from Callers -->
-      <path d="M 107 -36 L 107 18 L 1126 18" fill="none" stroke="url(#plasma-conduit)" stroke-width="3.2" filter="url(#glow-soft)" marker-end="url(#arrow-emerald)" />
-      <path d="M 107 -36 L 107 18 L 1126 18" fill="none" stroke="#A7F3D0" stroke-width="1.2" stroke-opacity="0.85" />
+      <!-- Clean Express Conduit from HybridEngineRouter bottom into CausalPlaybookStoreV2 bar -->
+      <circle cx="600" cy="-14" r="3.5" fill="#34D399" />
+      <path d="M 600 -14 L 600 6 L 107 6 L 107 23" fill="none" stroke="url(#plasma-conduit)" stroke-width="2.6" stroke-linejoin="round" filter="url(#glow-soft)" marker-end="url(#arrow-emerald)" />
+      <path d="M 600 -14 L 600 6 L 107 6 L 107 21" fill="none" stroke="#A7F3D0" stroke-width="1.1" stroke-linejoin="round" stroke-opacity="0.85" />
 
       <rect x="0" y="26" width="1144" height="90" rx="14" fill="#091D1A" fill-opacity="0.92" stroke="url(#emerald-bevel)" stroke-width="1.4" />
       <rect x="14" y="38" width="186" height="22" rx="6" fill="#063529" stroke="#34D399" stroke-opacity="0.6" />
       <text x="107" y="53" text-anchor="middle" fill="#6EE7B7" font-size="10.5" font-weight="700" letter-spacing="0.6">EMERALD EXPRESS CONDUIT</text>
+      <rect x="210" y="38" width="166" height="22" rx="6" fill="#0B221D" stroke="#64D2FF" stroke-opacity="0.5" />
+      <text x="293" y="53" text-anchor="middle" fill="#7DD3FC" font-size="10.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">runDistilledOrHeal()</text>
 
       <text x="14" y="82" fill="#F4F6FA" font-size="16" font-weight="700">CausalApiTap + CausalPlaybookStoreV2</text>
-      <text x="14" y="102" fill="#A7F3D0" font-size="11.5">Bypasses browser DOM after first trace: Observe XHR/Fetch -&gt; Distill Parameterized Trace -&gt; Direct API Replay (0 tabs)</text>
+      <text x="14" y="102" fill="#A7F3D0" font-size="11">Distills XHR/Fetch -&gt; Zero-tab API replay &amp; auto-heal (401/schema_drift)</text>
 
       <!-- KPI Pills on right of express conduit -->
-      <g transform="translate(756, 40)">
-        <rect x="0" y="0" width="112" height="58" rx="10" fill="#07271F" stroke="#34D399" stroke-opacity="0.55" />
-        <text x="56" y="26" text-anchor="middle" fill="#34D399" font-size="18" font-weight="800">&gt;=20x</text>
-        <text x="56" y="44" text-anchor="middle" fill="#D1FAE5" font-size="10.5" font-weight="600">Replay SLA</text>
+      <g transform="translate(618, 38)">
+        <rect x="0" y="0" width="218" height="66" rx="10" fill="#07271F" stroke="#34D399" stroke-opacity="0.55" />
+        <text x="109" y="25" text-anchor="middle" fill="#34D399" font-size="15.5" font-weight="800">32.58x Amortized</text>
+        <text x="109" y="43" text-anchor="middle" fill="#D1FAE5" font-size="10.5" font-weight="700">88.54x Warm (1.34 ms p50)</text>
+        <text x="109" y="57" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">98/100 cache hits · 0 tabs</text>
 
-        <rect x="122" y="0" width="122" height="58" rx="10" fill="#07271F" stroke="#64D2FF" stroke-opacity="0.55" />
-        <text x="183" y="26" text-anchor="middle" fill="#64D2FF" font-size="18" font-weight="800">67.47x</text>
-        <text x="183" y="44" text-anchor="middle" fill="#E0F2FE" font-size="10.5" font-weight="600">Corpus Replay</text>
+        <rect x="228" y="0" width="140" height="66" rx="10" fill="#07271F" stroke="#64D2FF" stroke-opacity="0.55" />
+        <text x="298" y="26" text-anchor="middle" fill="#64D2FF" font-size="17" font-weight="800">87.96%</text>
+        <text x="298" y="44" text-anchor="middle" fill="#E0F2FE" font-size="10.5" font-weight="600">Tokens Saved</text>
+        <text x="298" y="57" text-anchor="middle" fill="#7DD3FC" font-size="9.5" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">673 -&gt; 68.96/run</text>
 
-        <rect x="254" y="0" width="122" height="58" rx="10" fill="#07271F" stroke="#34D399" stroke-opacity="0.55" />
-        <text x="315" y="26" text-anchor="middle" fill="#A7F3D0" font-size="16" font-weight="800" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">0o600</text>
-        <text x="315" y="44" text-anchor="middle" fill="#D1FAE5" font-size="10.5" font-weight="600">Zero-Plaintext</text>
+        <rect x="378" y="0" width="134" height="66" rx="10" fill="#07271F" stroke="#34D399" stroke-opacity="0.55" />
+        <text x="445" y="26" text-anchor="middle" fill="#A7F3D0" font-size="14" font-weight="800" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">0o700/0o600</text>
+        <text x="445" y="44" text-anchor="middle" fill="#D1FAE5" font-size="10.5" font-weight="600">Zero-Plaintext</text>
+        <text x="445" y="57" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">{{cred:...}} vault</text>
       </g>
     </g>
 

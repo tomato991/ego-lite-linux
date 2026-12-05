@@ -1,159 +1,148 @@
-This translation is from upstream and may be outdated; see README.md for the Linux port.
-
 <div align="center">
 
-<img src="docs/upstream/banner.png" alt="ego lite" width="100%" />
+<img src="docs/assets/cairn-hero-architecture.svg" alt="Cairn v1.3.0 Architecture" width="100%" />
 
-**AI エージェントが最速で Web 自動化を実行できるブラウザ**
+# Cairn
 
-<a href="https://trendshift.io/repositories/42334?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-42334" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/42334" alt="citrolabs%2Fego-lite | Trendshift" width="250" height="55"/></a>
+**`ego-browser` ハーネス互換の Linux ネイティブ多層エージェントブラウザ ＆ Chrome/CDP ホスト。**
 
-<p>
-  <a href="https://cdn.ego.app/setup/macos/arm64/egolite-Y7MbxKIuhzFB.dmg"><img src="https://img.shields.io/badge/Download-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Apple Silicon" /></a>
-  <a href="https://cdn.ego.app/setup/macos/x64/egolite-Y7MbxKIuhzFB.dmg"><img src="https://img.shields.io/badge/Download-Intel-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Intel" /></a>
-  <a href="https://cdn.ego.app/setup/windows/x64/egoliteSetup-Y7MbxKIuhzFB.exe"><img src="https://img.shields.io/badge/Download-Windows-000000?style=for-the-badge&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMGgxMS4zNzd2MTEuMzcySDB6bTEyLjYyMyAwSDI0djExLjM3MkgxMi42MjN6TTAgMTIuNjIzaDExLjM3N1YyNEgwem0xMi42MjMgMEgyNFYyNEgxMi42MjN6Ii8%2BPC9zdmc%2B" alt="Download for Windows" /></a>
-  <a href="https://discord.gg/5eGZVvHbTq"><img src="https://img.shields.io/badge/Discord-Join-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord" /></a>
-  <a href="https://x.com/ego_agent"><img src="https://img.shields.io/badge/Follow-%40ego__agent-000000?style=for-the-badge&logo=x&logoColor=white" alt="Follow @ego_agent on X" /></a>
-  <a href="https://lite.ego.app/document/"><img src="https://img.shields.io/badge/Docs-lite.ego.app-1E90FF?style=for-the-badge&logo=gitbook&logoColor=white" alt="Docs" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-3DA639?style=for-the-badge" alt="License MIT" /></a>
-</p>
+Cairn は、Chrome 不要の HTTP/DOM カーネル（`FastHttpDomEngine`）とプロセス分離型 Worker-SPA カーネル（`WorkerSpaEngine`）を、永続 Chrome/CDP、`RemoteCdp`、`FirefoxBiDi`、外部プロセス `ExternalProc` 実行環境と統合します。`TaskSpace` による分離、増分 `diff` スナップショット、`HostWriteBarrier` 付き CoW `fork()` 投機実行、自己修復型因果 API プレイブック（`CausalPlaybookStoreV2`）、および 17 ツールの MCP サーバーを備えています。
+
+[![Version v1.3.0](https://img.shields.io/badge/version-v1.3.0-64D2FF?style=flat-square&labelColor=0B0F19)](CHANGELOG.md)
+[![Live Bench 25/32 PASS](https://img.shields.io/badge/live_bench-25%2F32_PASS-34D399?style=flat-square&labelColor=0B0F19)](package/cairn/scripts/bench/README.md)
+[![MCP 17 Tools](https://img.shields.io/badge/MCP-17_Tools-38BDF8?style=flat-square&labelColor=0B0F19)](docs/mcp.md)
+[![Linux x86_64 | Node >=22](https://img.shields.io/badge/platform-Linux_x86__64_%7C_Node_%3E%3D22-A78BFA?style=flat-square&labelColor=0B0F19)](docs/release.md)
+[![MIT License](https://img.shields.io/badge/license-MIT-F5B041?style=flat-square&labelColor=0B0F19)](LICENSE)
 
 <p>
-  <a href="README.md">English</a> ·
-  <a href="README.zh-CN.md">简体中文</a> ·
-  <b>日本語</b> ·
-  <a href="README.ko.md">한국어</a> ·
-  <a href="README.pt.md">Português</a> ·
-  <a href="README.es.md">Español</a> ·
-  <a href="README.fr.md">Français</a> ·
-  <a href="README.it.md">Italiano</a> ·
+  <a href="README.md">English</a> |
+  <a href="README.zh-CN.md">简体中文</a> |
+  <b>日本語</b> |
+  <a href="README.ko.md">한국어</a> |
+  <a href="README.pt.md">Português</a> |
+  <a href="README.es.md">Español</a> |
+  <a href="README.fr.md">Français</a> |
+  <a href="README.it.md">Italiano</a> |
   <a href="README.ru.md">Русский</a>
 </p>
 
+[なぜ Cairn か](#なぜネイティブ-cdpdom--agent-os-がスクリーンショット型-computer-use-に勝るのか) · [4 層ハイブリッド構造](#4-層ハイブリッドアーキテクチャと-v130-の堅牢化) · [ベンチマーク](#検証済みベンチマーク-v130) · [導入と使い方](#linux-へのインストールと使い方) · [セキュリティ](#セキュリティゼロテレメトリと互換性)
+
 </div>
 
-ego (lite) は、ユーザーと AI エージェントが並行して作業できるブラウザです。エージェントがそれぞれの Space（エージェント専用に切り離されたブラウザの作業領域）で複数のブラウザタスクを実行する一方で、自分の Space では自由に Web を閲覧でき、エージェントにブラウザの主導権を奪われることはありません。さらに、Web の自動化タスクはより速く完了し、トークンの消費も少なくて済みます。
+---
 
-browser-use や agent-browser などの既存ツールは、ブラウザそのものではなく、ブラウザへの橋渡しであり、自前のブラウザを備えているわけではありません。操作するには別のブラウザが必要で、ブラウザのデータをそのまま引き継ぐことはほとんどできず、接続も安定しません。最終的には人とエージェントがブラウザの主導権を奪い合うことになります。一方、ego lite は、最初から人とエージェントの両者が共有するために設計された 1 つのブラウザです。追加のセットアップは不要で、エージェントは `ego-browser` を通じて、ログイン済みのセッションやタブにいつでもアクセスできます。
-
-## デモ
-
-https://github.com/user-attachments/assets/ffe7954b-58ee-411e-b35d-ec30c58a08bc
-
-## クイックスタート
-
-ego lite は現在 macOS と Windows に対応しています。Linux 版は[ロードマップ](https://lite.ego.app/roadmap)にあります。
-
-### 1. インストール
-
-自分の進め方に合う方法を選んでください。
-
-**1.1 アプリをダウンロードする**
-
-<a href="https://cdn.ego.app/setup/macos/arm64/egolite-Y7MbxKIuhzFB.dmg"><img src="https://img.shields.io/badge/⬇%20Apple%20Silicon-.dmg-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Download ego lite for Apple Silicon" /></a>
-<a href="https://cdn.ego.app/setup/macos/x64/egolite-Y7MbxKIuhzFB.dmg"><img src="https://img.shields.io/badge/⬇%20Intel-.dmg-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Download ego lite for Intel" /></a>
-<a href="https://cdn.ego.app/setup/windows/x64/egoliteSetup-Y7MbxKIuhzFB.exe"><img src="https://img.shields.io/badge/⬇%20Windows-.exe-000000?style=for-the-badge&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMGgxMS4zNzd2MTEuMzcySDB6bTEyLjYyMyAwSDI0djExLjM3MkgxMi42MjN6TTAgMTIuNjIzaDExLjM3N1YyNEgwem0xMi42MjMgMEgyNFYyNEgxMi42MjN6Ii8%2BPC9zdmc%2B" alt="Download ego lite for Windows" /></a>
-
-クリックしてダウンロードし、開いてインストールします。Apple Silicon 版と Intel 版のどちらをインストールしても、ego lite はマシン上で使われている各エージェントの Skill ディレクトリに `ego-browser` Skill を追加します。
-
-**1.2 npx で Skill を追加する**
-
-`ego-browser` Skill だけをインストールする場合：
-
-```bash
-npx skills add citrolabs/ego-lite
-```
-
-エージェントが初めてブラウザタスクを実行するとき、エージェントのほうから ego lite アプリのインストール手順を案内してくれます。
-
-**1.3 エージェントにセットアップさせる**
-
-エージェントに以下を貼り付けてください：
-
-```
-ego lite をセットアップしてください：https://github.com/citrolabs/ego-lite
-
-`skills/ego-browser/references/install.md` を読み、手順に従って ego lite をインストールしてください。
-```
-
-初回起動時に ego lite が尋ねるのは、Chrome のデータを移行するかどうかの 1 点だけです。「はい」と答えれば、エージェントは既存のログイン情報、Cookie、拡張機能、ブックマークをそのまま引き継ぎます。
-
-### 2. 最初のタスクを動かしてみる
-
-エージェントの CLI で `/ego-browser` と入力し、半角スペースを 1 つはさんで、やりたいことを普通の言葉で伝えます：
-
-```
-ego-browser で x.com の @ego_agent をフォローして
-```
-
-エージェントは `ego-browser` Skill を読み込み、エージェント専用の Space でページを開き、ページ構造をテキスト化した Snapshot を読み取り、ページ上で操作し、結果を報告します。その間、手元のタブには一切触れません。
-
-閲覧データや Cookie など、すべてのブラウザデータはお使いのデバイスの中にとどまります。ego lite が集めるデータはごく限られていて、ego lite を既定のブラウザに設定したかどうかといった、基本的な利用状況のシグナルだけです。
-
-## ego lite の特長
-
-| 機能 | できること |
-|---|---|
-| **CLI 経由ではなくコードで直接操作し、複雑なタスクをより速く・より少ないトークンで実行** | ego lite がエージェントに公開する機能は、エージェントが直接呼び出す JavaScript 関数としてラップされています。エージェントは得意なこと、つまりコードを書くことに専念できます。多段階の処理を 1 回の出力にまとめられるので、「コマンドを 2 つ呼び出し、結果を見て、また 2 つ呼び出す」というループにはまりません。従来の CLI 方式と比べて、複雑なワークフローの実行が大幅に速くなり、成功率も高くなります。1 回あたりのツール呼び出し回数もはるかに少なく、最終的にかかるコストも大きく削減されます。 |
-| **エージェントごとに専用の Space** | ego lite は各エージェントに、完全に独立した Space を用意します。あなたは手前の画面でブラウジングし、エージェントはバックグラウンドで作業します。互いに邪魔し合うことはありません。どの Space でエージェントが動いているかはいつでも確認でき、好きなタイミングで引き継いだり停止したりできます。 |
-| **同じブラウザ内の並列ワークスペース「Spaces」で、複数のエージェントが同時に作業** | 各 Space にはそれぞれの AI エージェント、またはそれぞれのタスクが割り当てられ、すべてが同時に動きます。Claude Code が 10 件のリード（見込み客）情報を 10 個の並列 Space で調べて補完します。Codex が 5 つの競合サイトをさらに 5 つの Space でスクレイピングします。互いに衝突することも、あなたのタブを奪うこともありません。マウスカーソルも置いた場所のままです。 |
-| **現時点で最も強力なページ Snapshot** | ブラウザエンジンそのものに手を入れているため、ego lite は最高品質のページ Snapshot を生成します。Snapshot とは、テキストしか扱えないモデルが Web ページを「見て」操作するために使う、ページ構造をテキストで表した情報です。深くネストした iframe のような難所（ほかの手法が必ずと言っていいほど破綻する場面）も確実に処理します。 |
-| **どんなエージェントからでも `ego-browser` 経由で操作可能** | `ego-browser` は、あらゆるエージェント CLI（Claude Code、Codex、Cursor、あるいは自作のもの）と ego lite をつなぐ接続層です。ブラウザの機能を、snapshot, fill, click, wait, navigate, capture といったページ内で実行できる JavaScript ツール群として提供します。エージェントがこれらのツールを呼び出す JavaScript スニペットを書くと、`ego-browser` がそれをページ上で一度に実行します。 |
-| **経験を蓄積し、使うほどエージェントが速くなる** *（近日公開）* | エージェントがブラウザタスクに費やす時間の大半は、試行錯誤に消えています。ego lite 公式の Skill は、成功した操作をすべて再利用可能なツールとワークフローに落とし込み、以降の似たタスクを最大 5 倍の速さで実行できるようにします。 |
-
-## ego lite と既存プロダクトの比較
-
-ほとんどのツールはブラウザを自動化できます。本当に問われるのは次の 3 点です。エージェントがどのブラウザを使うのか。あなたが同時に作業を続けられるのか。そしてそのツールが、あなたがすでに使っているエージェント向けなのか、内蔵エージェント向けなのか。
-
-| 機能 | ego lite | ブラウザ拡張機能<br><sub>Claude/Codex in Chrome</sub> | 内蔵ブラウザ<br><sub>Claude/ChatGPT の内蔵ブラウザ</sub> | クラウドブラウザ<br><sub>Browserbase/Browser Use</sub> | ブラウザ CLI<br><sub>playwright-cli/Browser Harness</sub> | AI ブラウザ<br><sub>Comet/Dia</sub> |
-|---|:---:|:---:|:---:|:---:|:---:|:---:|
-| あらゆる AI エージェントに対応 | ✓ | — | — | ✓ | ✓ | — |
-| ブラウザのログイン状態をそのまま利用 | ✓ | ✓ | — | — | — | ✓ |
-| CAPTCHA が出にくい | ✓ | ✓ | — | — | — | ✓ |
-| パソコン全体を操作できる | ✓ | — | ✓ | — | ✓ | — |
-| ブラウザを乗っ取らない | ✓ | — | ✓ | ✓ | — | — |
-| 並列マルチタスク | ✓ | — | — | ✓ | — | — |
-| 大規模なスクレイピングに対応 | ✓ | — | — | ✓ | ✓ | — |
-| 普段使いのブラウザとして使える | ✓ | ✓ | — | — | — | ✓ |
-| 無料 | ✓ | — | — | — | ✓ | — |
-| データのローカル保存 | ✓ | ✓ | ✓ | — | ✓ | — |
-| 再利用可能なスキル (近日公開) | ✓ | — | — | — | — | — |
-
-## ベンチマーク
-
-より速く、成功率は高く、トークン消費も少なく。ego-browser と、AI エージェント向けのほかの 4 つのブラウザツールを Real-World Bench で比較しました。実際に公開されている Web サイト上で行う、31 の複雑なブラウザ自動化タスクです。ego-browser は速度、成功率、コストのそれぞれでリードしており、エージェントは複雑な Web タスクをほかのツールより 47〜63% 速くこなせます。
+## なぜネイティブ CDP/DOM + Agent-OS がスクリーンショット型 "Computer Use" に勝るのか
 
 <div align="center">
 
-<img src="docs/upstream/real-world-bench.jpg" alt="Real-World Bench, 31 tasks: ego-browser vs Browser Harness, playwright-cli, chrome-devtools-cli and agent-browser on turns, rubric average, perfect rate, trajectory efficiency, average duration and average cost" width="100%" />
+<img src="docs/assets/cairn-vs-computer-use.svg" alt="Cairn vs Computer Use & Playwright" width="100%" />
 
 </div>
 
-どのツールも同じ 31 のタスクを、同じエージェント（pi）と同じモデル（gpt-5.6-sol、思考レベル max）で実行し、同じ判定モデルがタスクごとの評価基準（ルーブリック）に沿って採点しました。すべての要件を満たした場合にのみ、完全成功として数えます。
+スクリーンショットに基づく「Computer Use」方式は、1 ターンごとに画面描画・画像転送・ピクセル座標推定で **`2,000–8,000 ms`** を消費します。Cairn は構造化された **Accessibility / DOM / Network** 上で直接動作し、反復手順を再現可能な HTTP プレイブックへ蒸留します。
 
-## ドキュメント
+- **桁違いの実行速度**: Tier-0 読み取り **`1.17–3.62 ms`**（`276–852 pages/s`）、SPA 静止待機（`Quiescence`）**`82.07 ms`**（`p50`）、プレイブック再生 **`1.34 ms`**（`p50`、ウォーム時 **`88.54x`** 高速、100 回償却で **`32.58x`** 高速）。
+- **圧倒的なトークン・ターン削減**: 100 回の連続実行でトークン消費を **`87.96%`** 削減（`59,196` トークン節約、`673 -> 68.96` tokens/run）。6 シナリオの Agent-OS ベンチマーク（`bench:agent`）では、ターン数を **`3.67x`**（`33 -> 9`）、`tokens_v1` を **`10.04x`**（`110,045 -> 10,965`）削減し、総合効率指数 **`36.85x`** を達成しました。
+- **CoW `fork()` 投機実行 + `HostWriteBarrier`**: 分離された VM ブランチを **`1.26 ms` `p50`**（`3.098 ms` `p95`）でフォークし、`HostWriteBarrier` が非冪等な通信（`POST`/`PUT`/`PATCH`/`DELETE`）を捕捉します。破棄時（`fork_discard`）はオリジンへの誤送信 **`0` 件** を保証し、確定時（`fork_commit`）は `HttpOnly` Cookie を保持して再生します。
+- **自己修復型因果プレイブック（`CausalPlaybookStoreV2`）**: 実行時の `401`/`403`/`410` や `schema_drift` を自動検知して再記録・修復します（51 回目の `401` を `125.2 ms` で自動修復、`schema_drift` 3 件違反を `132.3 ms` で修復）。`0o700`/`0o600` の平文ゼロ永続化を強制します。
 
-チュートリアル、ツールの完全なリファレンス、連携ガイドは [lite.ego.app/document/](https://lite.ego.app/document/) にあります。
+---
 
-## コミュニティ
+## 4 層ハイブリッドアーキテクチャと `v1.3.0` の堅牢化
 
-- [Discord](https://discord.gg/5eGZVvHbTq)：質問、セットアップの相談、Skill の共有
-- [GitHub Discussions](https://github.com/citrolabs/ego-lite/discussions)：アイデアやじっくり議論したいスレッド
-- [X/Twitter](https://x.com/ego_agent)：最新情報とリリース
+`HybridEngineRouter` は各ナビゲーションに最適な軽量カーネルを選び、必要に応じて `PortableSessionBundle`（`HttpOnly` Cookie、`localStorage`/`sessionStorage`、DOM 下書き、`TaintBit` マニフェスト）で状態を保ったまま上位エンジンへ昇格します。
 
-## Star 数の推移
+| 層 / エンジン | ID | 実行機構と `v1.3.0` 強化点 | 選択条件 |
+| :--- | :--- | :--- | :--- |
+| **Tier-0** (`FastHttpDomEngine`) | `fast-http` | Chrome 不要の HTTP/DOM パーサ（`1.17–3.62 ms`）。汎用 **HTTP-200 Bot / Cookie / Anubis-PoW インタースティシャル検出**（`interstitial:bot_check`、`interstitial:js_pow_or_cookie_gate`）を搭載し、`codeberg-explore` や `kernel-git` を回避せず `waf_or_challenge` として正確に分類。 | 静的サイト、SSR、JSON-LD、ドキュメントページ。 |
+| **Tier-1** (`WorkerSpaEngine`) | `worker-spa` | `child_process.fork` + `node:vm` + `Layout2D` AABB（`p50=4.00 ms`）+ `Quiescence`（`p50=82.07 ms`）+ CoW `fork()` ＆ `HostWriteBarrier`。**静止後空 DOM 検出**により自動で Tier-2 へ昇格（`empty_dom` 誤判定 **`0`**）。 | ハイドレーションが必要な SPA、フォーム、仮想リスト、投機的探索。 |
+| **Tier-2 ネイティブ** (`ChromeCdpEngine` / `RemoteCdpEngine` / `FirefoxBiDiEngine`) | `chrome-cdp`, `remote-cdp`, `firefox-bidi` | `--remote-debugging-pipe` による永続 Linux Chrome（TCP ポート不要）、依存ゼロの RFC 6455 WebSocket クライアント（`remote-cdp`）、および `storageKey`（`userContext` + `sourceOrigin`）分離を備えた `FirefoxBiDiEngine`（Firefox `136+`）。 | WebGL、リッチエディタ、OOPIF、認証フロー、空 DOM 昇格時（例: `crates-serde`）。 |
+| **Tier-2 IPC** (`ExternalProcEngine`) | `external-proc` | `stdio` または Unix ドメインソケット上の外部プロセス `cairn-ext-v1` NDJSON プロトコル（サニタイズ済み環境と watchdog 付き）。 | 外部エンジンの分離とライセンス境界の維持。 |
 
-<a href="https://github.com/citrolabs/ego-lite/stargazers">
-<!-- star-history:start -->
-<!-- Generated daily by .github/workflows/star-history.yml and published to the
-     'star-history' branch, because main's ruleset will not take a bot commit. -->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/citrolabs/ego-lite/star-history/star-history-dark.svg">
-  <img alt="Star history" src="https://raw.githubusercontent.com/citrolabs/ego-lite/star-history/star-history-light.svg">
-</picture>
-<!-- star-history:end -->
-</a>
+### `v1.3.0` の主な新機能
 
-## ライセンス
+- **永続 Diff ベースライン（`DiffBaselineStore`）**: 増分スナップショットの基準データを `diff-baselines.json`（アトミック `0o600`、LRU `64` エントリ、TTL `24h`、上限 `2 MiB`）に永続化し、ホスト再起動後も差分計算を維持します。
+- **`frameId` スコープによる iframe / OOPIF 分離**: diff キーと失効 ref 自己修復フィンガープリントを `frameId:backendNodeId` 単位で管理し、同一プロセス iframe と OOPIF 間の ID 衝突を解消しました。
+- **`.deb` リリース CI 自動化と 19 項目 `cairn doctor`**: `tomato991/cairn-browser` の GitHub Releases で `cairn` / `cairn-ego-compat` `.deb` と `SHA256SUMS` を自動生成し、`cairn doctor` を **19 項目** へ拡張しました。
 
-このリポジトリの内容は [MIT License](LICENSE) のもとで公開しています。ego lite ブラウザ本体は、別途無料でダウンロードできるソフトウェアです。
+---
+
+## 検証済みベンチマーク（`v1.3.0`）
+
+<div align="center">
+
+<img src="docs/assets/cairn-benchmarks-infographic.svg" alt="Cairn v1.3.0 Verified Benchmarks" width="100%" />
+
+</div>
+
+| スイート / 指標 | 実測結果（`v1.3.0`） | 測定条件・内訳 |
+| :--- | :--- | :--- |
+| **100 回自己修復プレイブック曲線** | **償却 `32.58x` 高速化**（`429.1 ms` vs `13,980.0 ms`）、**ウォーム `88.54x`**（`1.34 ms` `p50`、`98/100` ヒット）、**トークン `87.96%` 削減** | `R1` コールド `149.1 ms` -> `R2-50` `1.49 ms` `p50` -> `R51` `401` 自動修復 `125.2 ms` -> `R52-100` `1.26 ms` `p50`；`schema_drift` 修復 `132.3 ms`。 |
+| **Live Public-Web Bench（実サイト 32 件）** | **オンライン `25/32` PASS**（`78.1%`、`liveNetworkVerified: true`）、**`empty_dom` `0` 件**、タイムアウト `0` | Tier-0 `fast-http` `24` 件、Tier-2 `remote-cdp` `1` 件（`crates-serde`）、バイパスなしの `waf_or_challenge` `7` 件；平均 `811.67 ms`（`p50=656.22 ms`）、推定メモリ節約 `4,320 MB`。 |
+| **Agent-OS 6 シナリオ（`bench:agent`）** | **ターン数 `3.67x` 削減**（`33 -> 9`）、**`tokens_v1` `10.04x` 削減**（`110,045 -> 10,965`）、**総合効率 `36.85x`** | 抽出・フォーム精度 `100.0%`、敵対的プロンプト注入等 `3/3` ゲート検知。 |
+| **スナップショット トークン削減** | `interactive` モードで `list` **`-84.3%`**、`table` **`-95.4%`**、`long` **`-98.3%`** | 操作対象要素を保ったまま冗長な本文を圧縮。 |
+| **CoW `fork()` ＆ 並列コンテキスト密度** | `fork()` **`p50=1.26 ms / p95=3.098 ms`**；**`300` 分離コンテキスト**を **`73.15 KB/ctx`** で実行 | ベース `56.2 MB` に対し `+21.43 MB` RSS；コーパス `100/100`、Red-Team 汚染ブロック `20/20`。 |
+
+再現手順と詳細は [package/cairn/scripts/bench/README.md](package/cairn/scripts/bench/README.md) を参照してください。
+
+---
+
+## Linux へのインストールと使い方
+
+### システム要件
+
+- **OS**: Linux `x86_64`（Chrome サンドボックスは常に有効のまま動作します）。
+- **Node.js**: **`>= 22`**（ソースからのビルド・テスト時に必要；`.deb` には Node 22 ランタイムを同梱）。
+- **ブラウザ**: Chrome または Chromium メジャーバージョン **`140–170`**（`CAIRN_CHROME_BIN` 指定可）。Firefox `136+` があれば `FirefoxBiDiEngine` を利用可能。
+
+### 1. `.deb` リリース（`tomato991/cairn-browser`）またはソースから導入
+
+`tomato991/cairn-browser` の Releases から `cairn_1.3.0_amd64.deb`（任意で `cairn-ego-compat_1.3.0_amd64.deb`）を取得し、`SHA256SUMS` で検証後にインストールします：
+
+```bash
+sudo dpkg -i cairn_1.3.0_amd64.deb
+sudo dpkg -i cairn-ego-compat_1.3.0_amd64.deb   # ego-browser 互換エイリアス（任意）
+cairn doctor
+```
+
+リポジトリのチェックアウトから導入・ビルドする場合：
+
+```bash
+sh skills/ego-browser/scripts/install-linux.sh
+CAIRN_DEB_VERSION=1.3.0 sh skills/ego-browser/scripts/build-deb.sh
+cairn doctor
+```
+
+`cairn doctor` は **19 項目**（Node、Chrome バージョン、ヘッドレスプローブ、Display、プロキシ、状態ディレクトリ権限、プロファイル分離、MCP、`DiffBaselineStore`、インタースティシャル検出）を診断します。
+
+### 2. スクリプト実行（`cairn nodejs`）と MCP 接続（`cairn mcp`）
+
+```bash
+cairn nodejs <<'EOF'
+const task = await taskSpace('demo')
+const page = task.page('p1')
+await page.goto('https://example.com')
+console.log(await page.snapshot({ mode: 'interactive' }))
+await page.click('a')
+EOF
+```
+
+管理された Chrome ウィンドウを開く（`cairn open https://example.com`）か、Claude Code / Cursor / Codex から `stdio` 経由で **17 ツール**（**うち 8 個は読み取り専用**；`CAIRN_MCP_READONLY=1`、`CAIRN_MCP_TOOLS=snapshot,network`、`CAIRN_MCP_DISABLE=1` で制御可）の MCP サーバーに接続します：
+
+```json
+{ "mcpServers": { "cairn": { "command": "cairn", "args": ["mcp"] } } }
+```
+
+MCP スキーマ一覧は [docs/mcp.md](docs/mcp.md)、6 種類のスタジオテーマ（`cairn theme <id>`）は [README.md](README.md) をご覧ください。
+
+---
+
+## セキュリティ、ゼロテレメトリと互換性
+
+- **テレメトリ完全非収集 ＆ 合成プロファイル分離**: Cairn は**利用状況データやテレメトリを一切収集しません**。また、初回起動時に**個人の Chrome ログイン情報や Cookie を取り込むこともありません**。すべてのプロファイルは専用の合成ディレクトリ（`0o700`/`0o600`）で分離されます。
+- **ホスト側強制ポリシー（プロンプト外制御）**: ダウンロード・アップロード・ダイアログ・権限はデフォルト拒否。`{{cred:...}}` 資格情報はホスト側でのみ注入し、ストレージバンドルは AES-GCM 暗号化（`0600`）、監査ログも `0600` JSONL で記録します。SSRF 遮断および隠しテキストによるプロンプト注入を検知する `TaintBit` を備えています。
+- **厳格な境界**: JS によるフィンガープリント偽装、CAPTCHA / アンチボット回避（`handoff` のみ）、Chrome サンドボックス無効化は一切行いません。
+- **互換性と由来**: 環境変数は `CAIRN_*` を正規プレフィックスとしつつ `EGO_*` 互換マッピングを保持し、`globalThis.ego`、16 ヘルパー、`role "name" [ref=N]` スナップショット形式を維持しています。Cairn は `ego-lite`（MIT, © CitroLabs）から派生した独立の Linux プロジェクトであり、CitroLabs との提携・支援関係はありません。
+
+[Changelog](CHANGELOG.md) · [MCP ドキュメント](docs/mcp.md) · [リリースガイド](docs/release.md) · [ベンチマーク](package/cairn/scripts/bench/README.md) · [セキュリティ](SECURITY.md) · [コントリビュート](CONTRIBUTING.md) · [サポート](SUPPORT.md) · [NOTICE](NOTICE) · [MIT ライセンス](LICENSE)
